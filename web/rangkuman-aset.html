@@ -1,0 +1,238 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Rangkuman Aset · JAENAL</title>
+<link rel="stylesheet" href="/theme.css?v=1" />
+<style>
+  * { box-sizing:border-box; }
+  body { margin:0; background:#f5f6fa; color:#14161f; font-family:"Inter","Segoe UI",system-ui,sans-serif; }
+  header { display:flex; align-items:center; gap:14px; padding:14px 22px; background:#14161f; color:#fff; flex-wrap:wrap; }
+  header img { height:30px; width:auto; display:block; }
+  header h1 { font-size:16px; margin:0; }
+  header p { margin:2px 0 0; font-size:11px; color:#9aa1b1; }
+  header .spacer { flex:1; }
+  header a { color:#dfe3ee; text-decoration:none; border:1px solid #2b3040; padding:8px 12px; border-radius:8px; font-size:12px; }
+  header a:hover { border-color:#f4b400; }
+  .wrap { max-width:1240px; margin:0 auto; padding:20px; }
+  .kpis { display:grid; grid-template-columns:repeat(5,1fr); gap:12px; margin-bottom:16px; }
+  .kpi { background:#fff; border:1px solid #e6e8f0; border-radius:12px; padding:14px; }
+  .kpi label { font-size:9.5px; text-transform:uppercase; letter-spacing:.6px; color:#6b7280; }
+  .kpi b { display:block; font-size:23px; margin-top:4px; letter-spacing:-.6px; }
+  .kpi small { color:#9aa1b1; font-size:10.5px; }
+  .card { background:#fff; border:1px solid #e6e8f0; border-radius:14px; padding:18px; margin-bottom:16px; }
+  .card h2 { margin:0 0 3px; font-size:14px; }
+  .sub { color:#6b7280; font-size:11.5px; margin-bottom:12px; }
+  .tabs { display:flex; gap:6px; margin-bottom:14px; flex-wrap:wrap; }
+  .tabs button { border:1px solid #dfe2ec; background:#fff; padding:8px 14px; border-radius:999px; font-size:12px; cursor:pointer; }
+  .tabs button.on { background:#14161f; color:#fff; border-color:#14161f; }
+  .filters { display:flex; gap:8px; margin-bottom:12px; flex-wrap:wrap; }
+  input, select { padding:9px 11px; border:1px solid #d7dae5; border-radius:8px; font-size:12.5px; background:#fff; }
+  input[type=search] { flex:1; min-width:220px; }
+  table { width:100%; border-collapse:collapse; font-size:12px; }
+  th { text-align:left; color:#6b7280; font-size:10px; text-transform:uppercase; letter-spacing:.5px; padding:8px 6px; border-bottom:1px solid #e6e8f0; }
+  td { padding:8px 6px; border-bottom:1px solid #f1f3f8; }
+  td.num, th.num { text-align:right; font-variant-numeric:tabular-nums; }
+  .pill { display:inline-block; padding:2px 8px; border-radius:999px; font-size:10px; background:#f1f3f8; color:#4b5563; }
+  .pill.baik { background:#dcfce7; color:#127a3f; }
+  .pill.rusak { background:#fee2e2; color:#b42318; }
+  .pill.perbaikan { background:#fff4cc; color:#8a6100; }
+  .bar { height:6px; background:#eef1f7; border-radius:99px; overflow:hidden; min-width:80px; }
+  .bar i { display:block; height:100%; background:#f4b400; }
+  .grid2 { display:grid; grid-template-columns:1fr 1fr; gap:16px; }
+  .muted { color:#9aa1b1; font-size:11px; }
+  @media (max-width:980px){ .kpis{grid-template-columns:repeat(2,1fr)} .grid2{grid-template-columns:1fr} }
+</style>
+</head>
+<body>
+<header>
+  <img src="/img/jaenal.jpg" alt="JAENAL" />
+  <div><h1>Rangkuman Aset</h1><p>Sebaran di toko · brand store · gudang inti · master stok</p></div>
+  <div class="spacer"></div>
+  <a href="/aset">Sebaran Aset</a>
+  <a href="/gudang">Gudang Inti</a>
+  <a href="/dashboard">Dashboard</a>
+</header>
+
+<div class="wrap">
+  <div class="kpis">
+    <div class="kpi"><label>Aset di toko</label><b id="k1">—</b><small id="k1s">unit</small></div>
+    <div class="kpi"><label>KV visual</label><b id="k2">—</b><small>unit terpasang</small></div>
+    <div class="kpi"><label>Brand store</label><b id="k3">—</b><small>unit aset</small></div>
+    <div class="kpi"><label>Gudang inti</label><b id="k4">—</b><small id="k4s">unit</small></div>
+    <div class="kpi"><label>Kondisi gudang</label><b id="k5">—</b><small id="k5s">baik / rusak</small></div>
+  </div>
+
+  <div class="tabs" id="tabs">
+    <button data-tab="ringkas" class="on">Ringkasan</button>
+    <button data-tab="toko">Aset di Toko</button>
+    <button data-tab="gudang">Gudang Inti</button>
+    <button data-tab="stok">Master Stok</button>
+  </div>
+
+  <section id="tab-ringkas">
+    <div class="grid2">
+      <div class="card">
+        <h2>Aset di toko per kategori</h2>
+        <div class="sub">Dari database aset branding (2997 baris).</div>
+        <table><thead><tr><th>Kategori</th><th class="num">Item</th><th class="num">Qty</th><th style="width:110px">Porsi</th></tr></thead>
+          <tbody id="tKatToko"></tbody></table>
+      </div>
+      <div class="card">
+        <h2>Stok gudang per kategori</h2>
+        <div class="sub">Dari 5 gudang inti.</div>
+        <table><thead><tr><th>Kategori</th><th class="num">Item</th><th class="num">Qty</th><th style="width:110px">Porsi</th></tr></thead>
+          <tbody id="tKatGudang"></tbody></table>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>Rekap per gudang</h2>
+      <div class="sub">Total unit, kondisi baik, dan rusak.</div>
+      <table><thead><tr><th>Gudang</th><th>Kota</th><th class="num">Item</th><th class="num">Qty</th><th class="num">Baik</th><th class="num">Rusak</th></tr></thead>
+        <tbody id="tGudang"></tbody></table>
+    </div>
+  </section>
+
+  <section id="tab-toko" style="display:none">
+    <div class="card">
+      <h2>Aset di toko</h2>
+      <div class="sub">Dikelompokkan per material. Cari nama material atau kategori.</div>
+      <div class="filters">
+        <input type="search" id="qToko" placeholder="Cari material / kategori…" />
+        <select id="katToko"><option value="">Semua kategori</option></select>
+      </div>
+      <table><thead><tr><th>Material</th><th>Kategori</th><th class="num">Toko</th><th class="num">Item</th><th class="num">Qty</th></tr></thead>
+        <tbody id="tToko"></tbody></table>
+      <div class="muted" id="infoToko" style="margin-top:8px"></div>
+    </div>
+  </section>
+
+  <section id="tab-gudang" style="display:none">
+    <div class="card">
+      <h2>Stok gudang inti</h2>
+      <div class="sub">Barang, jumlah, dan kondisi per gudang.</div>
+      <div class="filters">
+        <input type="search" id="qGudang" placeholder="Cari barang…" />
+        <select id="whGudang"><option value="">Semua gudang</option></select>
+      </div>
+      <table><thead><tr><th>Gudang</th><th>Barang</th><th>Kategori</th><th class="num">Qty</th><th>Kondisi</th><th>Update</th></tr></thead>
+        <tbody id="tGudangDetail"></tbody></table>
+      <div class="muted" id="infoGudang" style="margin-top:8px"></div>
+    </div>
+  </section>
+
+  <section id="tab-stok" style="display:none">
+    <div class="card">
+      <h2>Master stok aset</h2>
+      <div class="sub">Jumlah toko yang memakai dan total stok tercatat.</div>
+      <div class="filters"><input type="search" id="qStok" placeholder="Cari nama barang…" /></div>
+      <table><thead><tr><th>Nama barang</th><th class="num">Jumlah toko</th><th class="num">Stok</th></tr></thead>
+        <tbody id="tStok"></tbody></table>
+      <div class="muted" id="infoStok" style="margin-top:8px"></div>
+    </div>
+  </section>
+</div>
+
+<script>
+const n = v => Number(v || 0).toLocaleString("id-ID");
+let DATA = null;
+
+function pill(k) {
+  const s = String(k || "").toLowerCase();
+  const c = s.includes("rusak") ? "rusak" : (s.includes("perbaikan") ? "perbaikan" : "baik");
+  return `<span class="pill ${c}">${k || "-"}</span>`;
+}
+
+function tabelKategori(el, rows) {
+  const max = Math.max(...rows.map(r => r.qty || 0), 1);
+  el.innerHTML = rows.map(r => `<tr>
+    <td>${r.kategori}</td><td class="num">${n(r.item)}</td><td class="num">${n(r.qty)}</td>
+    <td><div class="bar"><i style="width:${Math.round((r.qty||0)/max*100)}%"></i></div></td></tr>`).join("");
+}
+
+async function muat() {
+  const r = await (await fetch("/api/aset/ringkasan")).json();
+  if (!r.ok) return;
+  const d = r.data; DATA = d;
+  document.getElementById("k1").textContent = n(d.toko.qty);
+  document.getElementById("k1s").textContent = n(d.toko.toko) + " toko · " + n(d.toko.item) + " item";
+  document.getElementById("k2").textContent = n(d.kv.qty);
+  document.getElementById("k3").textContent = n(d.brandstore.qty);
+  document.getElementById("k4").textContent = n(d.gudang.qty);
+  document.getElementById("k4s").textContent = n(d.gudang.item) + " baris stok";
+  document.getElementById("k5").textContent = n(d.gudang.baik) + " / " + n(d.gudang.rusak);
+  document.getElementById("k5s").textContent = "unit baik / rusak";
+
+  tabelKategori(document.getElementById("tKatToko"), d.kategori_toko);
+  tabelKategori(document.getElementById("tKatGudang"), d.kategori_gudang);
+  document.getElementById("tGudang").innerHTML = d.gudang.warehouse.map(w => `<tr>
+    <td><b>${w.nama}</b><div class="muted">${w.kode}</div></td><td>${w.kota || "-"}</td>
+    <td class="num">${n(w.item)}</td><td class="num">${n(w.qty)}</td>
+    <td class="num" style="color:#127a3f">${n(w.baik)}</td>
+    <td class="num" style="color:#b42318">${n(w.rusak)}</td></tr>`).join("");
+
+  const kat = document.getElementById("katToko");
+  kat.innerHTML = '<option value="">Semua kategori</option>' +
+    d.kategori_toko.map(k => `<option value="${k.kategori}">${k.kategori}</option>`).join("");
+  const wh = document.getElementById("whGudang");
+  wh.innerHTML = '<option value="">Semua gudang</option>' +
+    d.gudang.warehouse.map(w => `<option value="${w.kode}">${w.nama}</option>`).join("");
+
+  muatStok("");
+  muatGudang();
+  muatToko();
+}
+
+let tmrT = 0;
+async function muatToko() {
+  const q = document.getElementById("qToko").value.trim();
+  const kat = document.getElementById("katToko").value;
+  const r = await (await fetch(`/api/aset/toko-daftar?q=${encodeURIComponent(q)}&kategori=${encodeURIComponent(kat)}`)).json();
+  const rows = r.hasil || [];
+  document.getElementById("tToko").innerHTML = rows.map(x => `<tr>
+    <td>${x.material}</td><td><span class="pill">${x.kategori}</span></td>
+    <td class="num">${n(x.toko)}</td><td class="num">${n(x.item)}</td><td class="num">${n(x.qty)}</td></tr>`).join("");
+  document.getElementById("infoToko").textContent = rows.length + " material ditampilkan (maks 500).";
+}
+document.getElementById("qToko").addEventListener("input", () => { clearTimeout(tmrT); tmrT = setTimeout(muatToko, 300); });
+document.getElementById("katToko").addEventListener("change", muatToko);
+
+async function muatGudang() {
+  const q = document.getElementById("qGudang").value.trim();
+  const wh = document.getElementById("whGudang").value;
+  const r = await (await fetch(`/api/aset/gudang?q=${encodeURIComponent(q)}&warehouse=${encodeURIComponent(wh)}`)).json();
+  const rows = r.hasil || [];
+  document.getElementById("tGudangDetail").innerHTML = rows.map(x => `<tr>
+    <td>${x.gudang || x.warehouse_kode}</td><td>${x.nama_barang}</td>
+    <td><span class="pill">${x.kategori || "-"}</span></td><td class="num">${n(x.qty)}</td>
+    <td>${pill(x.kondisi_label)}</td><td class="muted">${(x.updated_at || "").slice(0,10)}</td></tr>`).join("");
+  document.getElementById("infoGudang").textContent = rows.length + " baris stok.";
+}
+document.getElementById("qGudang").addEventListener("input", () => { clearTimeout(tmrT); tmrT = setTimeout(muatGudang, 300); });
+document.getElementById("whGudang").addEventListener("change", muatGudang);
+
+function muatStok(q) {
+  const rows = (DATA.stok_master || []).filter(x => !q || String(x.nama_barang).toLowerCase().includes(q.toLowerCase()));
+  document.getElementById("tStok").innerHTML = rows.map(x => `<tr>
+    <td>${x.nama_barang}</td><td class="num">${n(x.stores)}</td><td class="num">${n(x.stok)}</td></tr>`).join("");
+  document.getElementById("infoStok").textContent = rows.length + " barang.";
+}
+document.getElementById("qStok").addEventListener("input", e => muatStok(e.target.value.trim()));
+
+document.getElementById("tabs").addEventListener("click", e => {
+  const b = e.target.closest("button[data-tab]");
+  if (!b) return;
+  document.querySelectorAll("#tabs button").forEach(x => x.classList.toggle("on", x === b));
+  ["ringkas","toko","gudang","stok"].forEach(t => document.getElementById("tab-"+t).style.display = t === b.dataset.tab ? "block" : "none");
+});
+
+muat();
+</script>
+<script src="/i18n-dict.js?v=7"></script>
+<script src="/i18n-add.js?v=1"></script>
+<script src="/i18n.js?v=7"></script>
+<script src="/auth-ui.js"></script>
+</body>
+</html>

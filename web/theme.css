@@ -1,0 +1,145 @@
+/* =========================================================
+   Tema bersama — mengikuti tampilan Dashboard utama
+   Latar terang, kartu putih, header gelap, aksen kuning.
+   Dimuat paling akhir agar menyatukan semua halaman.
+   ========================================================= */
+:root {
+  --t-bg: #f5f6fa;
+  --t-card: #ffffff;
+  --t-line: #e6e8f0;
+  --t-ink: #14161f;
+  --t-muted: #6b7280;
+  --t-soft: #9aa1b1;
+  --t-yellow: #f4b400;
+  --t-dark: #14161f;
+  --t-green: #16a34a;
+  --t-red: #dc2626;
+  --t-amber: #d97706;
+  --t-blue: #2563eb;
+}
+
+body {
+  background: var(--t-bg) !important;
+  color: var(--t-ink);
+  font-family: "Inter", "Segoe UI", system-ui, -apple-system, sans-serif;
+}
+
+/* header seragam */
+body > header,
+header.topbar,
+.p-head {
+  background: var(--t-dark) !important;
+  color: #fff !important;
+  border-color: #23262f !important;
+}
+
+body > header a,
+body > header button,
+.p-head a,
+.p-head .p-link {
+  color: #dfe3ee !important;
+  border-color: #2b3040 !important;
+  background: #1d2130 !important;
+}
+
+body > header .logo,
+.p-head .p-logo { background: var(--t-yellow) !important; color: #2b2200 !important; }
+
+body > header h1, body > header .sub, .p-head h1, .p-head p { color: #fff !important; }
+body > header .sub, .p-head p { color: #9aa1b1 !important; }
+
+/* kartu & panel */
+.card, .kpi, .k, .p-step, .stat, .box, .slot, .table-wrap, .kartu {
+  background: var(--t-card) !important;
+  border-color: var(--t-line) !important;
+  box-shadow: 0 1px 2px rgba(16, 24, 40, .04);
+  border-radius: 13px;
+}
+
+.card h2, .card h3 { color: #4b5563 !important; }
+.hint, small, .muted { color: var(--t-muted) !important; }
+
+/* tabel */
+table th {
+  color: var(--t-soft) !important;
+  border-bottom: 1px solid var(--t-line) !important;
+  background: transparent !important;
+}
+table td { color: var(--t-ink); border-bottom: 1px solid #f1f3f9 !important; }
+
+/* input & tombol */
+input, select, textarea {
+  background: #fcfcfe !important;
+  border: 1px solid var(--t-line) !important;
+  color: var(--t-ink) !important;
+  border-radius: 9px;
+}
+button, .p-btn, .btn {
+  background: var(--t-yellow);
+  border-color: var(--t-yellow);
+  color: #332700;
+  border-radius: 9px;
+}
+button.ghost, .p-btn.ghost { background: #fff !important; color: #374151 !important; border: 1px solid var(--t-line) !important; }
+button.red { background: #fdecec !important; color: var(--t-red) !important; border-color: #f6d5d5 !important; }
+button.green { background: #e8f8ef !important; color: #0f8a45 !important; border-color: #cfeddb !important; }
+
+/* batang & donat */
+.bar-track { background: #eef0f6 !important; }
+.donut::after { background: var(--t-card) !important; }
+.legend b { color: var(--t-ink) !important; }
+
+/* catatan / kotak sorot */
+.note, .estimate {
+  background: #fffdf5 !important;
+  border: 1px solid #ffe9a8 !important;
+  color: #5c4a00 !important;
+}
+
+/* === Logo & header seragam === */
+body > header .logo:has(img),
+.p-head .p-logo:has(img) {
+  background: transparent !important;
+  padding: 0 !important;
+  border-radius: 0 !important;
+  color: transparent !important;
+  box-shadow: none !important;
+}
+body > header .logo img,
+.p-head .p-logo img {
+  height: 34px;
+  width: auto;
+  display: block;
+}
+body > header,
+header.topbar,
+.p-head {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 14px 22px;
+}
+body > header h1,
+.p-head h1 { line-height: 1.2; }
+body > header .sub,
+.p-head p { line-height: 1.35; }
+body > header a,
+body > header button,
+.p-head a,
+.p-head button,
+.p-head .p-link {
+  white-space: nowrap;
+  font-size: 12px;
+  padding: 8px 12px;
+  line-height: 1.1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+.p-head nav,
+body > header nav { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+
+/* Judul portal tidak boleh terhimpit menu */
+.p-head > div:not(.spacer) { min-width: 230px; flex: 0 1 auto; }
+.p-head h1 { white-space: nowrap; }
+.p-head p { max-width: 340px; }

@@ -1,0 +1,256 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Pembelian Supplier · JAENAL</title>
+<link rel="stylesheet" href="/theme.css?v=1" />
+<style>
+  *{box-sizing:border-box}
+  body{margin:0;background:#f5f6fa;color:#14161f;font-family:"Inter","Segoe UI",system-ui,sans-serif}
+  header{display:flex;align-items:center;gap:14px;padding:14px 22px;background:#14161f;color:#fff;flex-wrap:wrap}
+  header img{height:30px;width:auto;display:block}
+  header h1{font-size:16px;margin:0}
+  header p{margin:2px 0 0;font-size:11px;color:#9aa1b1}
+  header .spacer{flex:1}
+  header a{color:#dfe3ee;text-decoration:none;border:1px solid #2b3040;padding:8px 12px;border-radius:8px;font-size:12px}
+  .wrap{max-width:1260px;margin:0 auto;padding:20px}
+  .kpis{display:grid;grid-template-columns:repeat(5,1fr);gap:12px;margin-bottom:16px}
+  .kpi{background:#fff;border:1px solid #e6e8f0;border-radius:12px;padding:14px}
+  .kpi label{font-size:9.5px;text-transform:uppercase;letter-spacing:.6px;color:#6b7280}
+  .kpi b{display:block;font-size:22px;margin-top:4px;letter-spacing:-.6px}
+  .kpi small{color:#9aa1b1;font-size:10.5px}
+  .card{background:#fff;border:1px solid #e6e8f0;border-radius:14px;padding:18px;margin-bottom:16px}
+  .card h2{margin:0 0 3px;font-size:14px}
+  .sub{color:#6b7280;font-size:11.5px;margin-bottom:12px}
+  .tabs{display:flex;gap:6px;margin-bottom:14px;flex-wrap:wrap}
+  .tabs button{border:1px solid #dfe2ec;background:#fff;padding:8px 14px;border-radius:999px;font-size:12px;cursor:pointer}
+  .tabs button.on{background:#14161f;color:#fff;border-color:#14161f}
+  .filters{display:flex;gap:8px;margin-bottom:12px;flex-wrap:wrap}
+  input,select{padding:9px 11px;border:1px solid #d7dae5;border-radius:8px;font-size:12.5px;background:#fff}
+  input[type=search]{flex:1;min-width:220px}
+  table{width:100%;border-collapse:collapse;font-size:12px}
+  th{text-align:left;color:#6b7280;font-size:10px;text-transform:uppercase;letter-spacing:.5px;padding:8px 6px;border-bottom:1px solid #e6e8f0}
+  td{padding:8px 6px;border-bottom:1px solid #f1f3f8}
+  td.num,th.num{text-align:right;font-variant-numeric:tabular-nums}
+  .pill{display:inline-block;padding:2px 8px;border-radius:999px;font-size:10px;background:#f1f3f8;color:#4b5563}
+  .pill.sesuai{background:#dcfce7;color:#127a3f}
+  .pill.lebih{background:#fff4cc;color:#8a6100}
+  .pill.kurang{background:#fee2e2;color:#b42318}
+  .pill.tidak{background:#fee2e2;color:#b42318}
+  .muted{color:#9aa1b1;font-size:11px}
+  .grid2{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+  .callout{background:#fff8e1;border:1px solid #f4d47a;border-radius:10px;padding:10px 12px;font-size:11.5px;color:#6b4e00;margin-bottom:12px}
+  @media (max-width:980px){.kpis{grid-template-columns:repeat(2,1fr)}.grid2{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<header>
+  <img src="/img/jaenal.jpg" alt="JAENAL" />
+  <div><h1>Pembelian Supplier</h1><p>POP/POSM dari supplier resmi · terpisah dari master</p></div>
+  <div class="spacer"></div>
+  <a href="/rangkuman-aset">Rangkuman Aset</a>
+  <a href="/posm">POSM Monitor</a>
+  <a href="/dashboard">Dashboard</a>
+</header>
+
+<div class="wrap">
+  <div class="callout">
+    Data ini berasal dari <b>Plan Realme Area A 03-Nov.xls</b> dan disimpan di database terpisah
+    (<code>belanja_supplier.db</code>) supaya tidak bercampur atau duplikat dengan master aset.
+  </div>
+
+  <div class="kpis">
+    <div class="kpi"><label>Total qty pembelian</label><b id="k1">—</b><small id="k1s">unit</small></div>
+    <div class="kpi"><label>Baris transaksi</label><b id="k2">—</b><small id="k2s">baris</small></div>
+    <div class="kpi"><label>Nama material</label><b id="k3">—</b><small id="k3s">unik</small></div>
+    <div class="kpi"><label>Periode</label><b id="k4" style="font-size:14px">—</b><small id="k4s"></small></div>
+    <div class="kpi"><label>Selisih vs master</label><b id="k5">—</b><small id="k5s"></small></div>
+  </div>
+
+  <div class="tabs" id="tabs">
+    <button data-tab="ringkas" class="on">Ringkasan</button>
+    <button data-tab="material">Per Material</button>
+    <button data-tab="banding">Perbandingan</button>
+    <button data-tab="detail">Detail Transaksi</button>
+  </div>
+
+  <section id="tab-ringkas">
+    <div class="grid2">
+      <div class="card">
+        <h2>Per tahun</h2>
+        <div class="sub">Jumlah baris dan qty pembelian.</div>
+        <table><thead><tr><th>Tahun</th><th class="num">Baris</th><th class="num">Qty</th></tr></thead>
+          <tbody id="tTahun"></tbody></table>
+      </div>
+      <div class="card">
+        <h2>Per area</h2>
+        <div class="sub">Area pengiriman pada file supplier.</div>
+        <table><thead><tr><th>Area</th><th class="num">Baris</th><th class="num">Qty</th></tr></thead>
+          <tbody id="tArea"></tbody></table>
+      </div>
+    </div>
+    <div class="card">
+      <h2>Per bulan</h2>
+      <div class="sub">Hanya bulan yang memiliki transaksi.</div>
+      <table><thead><tr><th>Bulan</th><th class="num">Baris</th><th class="num">Qty</th></tr></thead>
+        <tbody id="tBulan"></tbody></table>
+    </div>
+  </section>
+
+  <section id="tab-material" style="display:none">
+    <div class="card">
+      <h2>Pembelian per material</h2>
+      <div class="sub">Diurutkan dari qty terbesar. Cari nama material.</div>
+      <div class="filters"><input type="search" id="qMat" placeholder="Cari material…" /></div>
+      <table><thead><tr><th>Material</th><th class="num">Baris</th><th class="num">Qty</th><th class="num">Bulan</th><th>Periode</th></tr></thead>
+        <tbody id="tMat"></tbody></table>
+      <div class="muted" id="infoMat" style="margin-top:8px"></div>
+    </div>
+  </section>
+
+  <section id="tab-banding" style="display:none">
+    <div class="card">
+      <h2>Perbandingan supplier vs master</h2>
+      <div class="sub">Selisih = qty supplier − qty di <code>pembelian_aset</code> (master).</div>
+      <div class="filters">
+        <input type="search" id="qBanding" placeholder="Cari material…" />
+        <select id="statusBanding">
+          <option value="">Semua status</option>
+          <option value="lebih">Lebih di supplier</option>
+          <option value="kurang">Kurang di supplier</option>
+          <option value="sesuai">Sesuai</option>
+          <option value="tidak_ada_di_master">Tidak ada di master</option>
+          <option value="hanya_master">Hanya di master</option>
+        </select>
+      </div>
+      <table><thead><tr><th>Material</th><th class="num">Supplier</th><th class="num">Master</th><th class="num">Selisih</th><th class="num">%</th><th>Status</th></tr></thead>
+        <tbody id="tBanding"></tbody></table>
+      <div class="muted" id="infoBanding" style="margin-top:8px"></div>
+    </div>
+  </section>
+
+  <section id="tab-detail" style="display:none">
+    <div class="card">
+      <h2>Detail transaksi</h2>
+      <div class="sub">300 transaksi terbaru sesuai filter.</div>
+      <div class="filters">
+        <input type="search" id="qDet" placeholder="Cari material / surat jalan / toko…" />
+        <select id="tahunDet"><option value="">Semua tahun</option></select>
+      </div>
+      <table><thead><tr><th>Tanggal</th><th>Material</th><th class="num">Qty</th><th>Area / Kota</th><th>Surat jalan</th><th>Sumber</th></tr></thead>
+        <tbody id="tDet"></tbody></table>
+      <div class="muted" id="infoDet" style="margin-top:8px"></div>
+    </div>
+  </section>
+</div>
+
+<script>
+const n = v => Number(v || 0).toLocaleString("id-ID");
+const rp = v => (v >= 0 ? "+" : "") + n(v.toFixed(0));
+let BANDING = null;
+
+function pill(s) {
+  const map = { "sesuai":"sesuai", "lebih":"lebih", "kurang":"kurang", "tidak_ada_di_master":"tidak", "hanya_master":"tidak" };
+  const label = { "sesuai":"Sesuai", "lebih":"Lebih", "kurang":"Kurang",
+                  "tidak_ada_di_master":"Tidak ada di master", "hanya_master":"Hanya master" };
+  return `<span class="pill ${map[s]||""}">${label[s]||s}</span>`;
+}
+
+async function muat() {
+  const r = await (await fetch("/api/supplier/ringkas")).json();
+  const d = r.data;
+  document.getElementById("k1").textContent = n(d.qty);
+  document.getElementById("k1s").textContent = "unit";
+  document.getElementById("k2").textContent = n(d.baris);
+  document.getElementById("k2s").textContent = "baris transaksi";
+  document.getElementById("k3").textContent = n(d.material);
+  document.getElementById("k3s").textContent = "nama material unik";
+  document.getElementById("k4").textContent = (d.awal || "-") + " → " + (d.akhir || "-");
+  document.getElementById("k4s").textContent = "rentang data";
+
+  document.getElementById("tTahun").innerHTML = (d.tahun||[]).map(x => `<tr>
+    <td><b>${x.tahun}</b></td><td class="num">${n(x.baris)}</td><td class="num">${n(x.qty)}</td></tr>`).join("");
+  document.getElementById("tArea").innerHTML = (d.area||[]).map(x => `<tr>
+    <td>${x.area}</td><td class="num">${n(x.baris)}</td><td class="num">${n(x.qty)}</td></tr>`).join("");
+
+  const b = await (await fetch("/api/supplier/banding")).json();
+  BANDING = b.data;
+  const sel = BANDING.selisih;
+  document.getElementById("k5").textContent = rp(sel) + " unit";
+  document.getElementById("k5").style.color = Math.abs(sel) < 1 ? "#127a3f" : "#8a6100";
+  document.getElementById("k5s").textContent =
+    `supplier ${n(BANDING.total_supplier)} vs master ${n(BANDING.total_master)}`;
+
+  const th = [...new Set((d.tahun||[]).map(x => x.tahun))];
+  document.getElementById("tahunDet").innerHTML = '<option value="">Semua tahun</option>' +
+    th.map(y => `<option value="${y}">${y}</option>`).join("");
+
+  muatBulan(); muatMaterial(); renderBanding(); muatDetail();
+}
+
+async function muatBulan() {
+  const r = await (await fetch("/api/supplier/bulan")).json();
+  document.getElementById("tBulan").innerHTML = (r.hasil||[]).map(x => `<tr>
+    <td>${x.bulan}</td><td class="num">${n(x.baris)}</td><td class="num">${n(x.qty)}</td></tr>`).join("");
+}
+
+let tmr = 0;
+async function muatMaterial() {
+  const q = document.getElementById("qMat").value.trim();
+  const r = await (await fetch("/api/supplier/material?q=" + encodeURIComponent(q))).json();
+  const rows = r.hasil || [];
+  document.getElementById("tMat").innerHTML = rows.map(x => `<tr>
+    <td>${x.material}</td><td class="num">${n(x.baris)}</td><td class="num">${n(x.qty)}</td>
+    <td class="num">${n(x.bulan)}</td><td class="muted">${x.awal} → ${x.akhir}</td></tr>`).join("");
+  document.getElementById("infoMat").textContent = rows.length + " material (maks 300).";
+}
+document.getElementById("qMat").addEventListener("input", () => { clearTimeout(tmr); tmr = setTimeout(muatMaterial, 300); });
+
+function renderBanding() {
+  if (!BANDING) return;
+  const q = document.getElementById("qBanding").value.trim().toLowerCase();
+  const st = document.getElementById("statusBanding").value;
+  const rows = BANDING.baris.filter(x =>
+    (!q || x.material.toLowerCase().includes(q)) && (!st || x.status === st));
+  document.getElementById("tBanding").innerHTML = rows.map(x => `<tr>
+    <td>${x.material}</td><td class="num">${n(x.supplier)}</td><td class="num">${n(x.master)}</td>
+    <td class="num" style="color:${x.selisih===0?"#127a3f":(x.selisih>0?"#8a6100":"#b42318")}">${rp(x.selisih)}</td>
+    <td class="num">${x.persen===null?"—":x.persen.toFixed(1)+"%"}</td>
+    <td>${pill(x.status)}</td></tr>`).join("");
+  document.getElementById("infoBanding").textContent = rows.length + " material · " +
+    `sesuai ${BANDING.sesuai} · lebih ${BANDING.lebih} · kurang ${BANDING.kurang} · tidak ada ${BANDING.tidak_ada}`;
+}
+document.getElementById("qBanding").addEventListener("input", renderBanding);
+document.getElementById("statusBanding").addEventListener("change", renderBanding);
+
+async function muatDetail() {
+  const q = document.getElementById("qDet").value.trim();
+  const th = document.getElementById("tahunDet").value;
+  const r = await (await fetch(`/api/supplier/detail?q=${encodeURIComponent(q)}&tahun=${encodeURIComponent(th)}`)).json();
+  const rows = r.hasil || [];
+  document.getElementById("tDet").innerHTML = rows.map(x => `<tr>
+    <td>${x.tanggal}</td><td>${x.material}</td><td class="num">${n(x.qty)} ${x.unit||""}</td>
+    <td>${[x.area,x.city].filter(Boolean).join(" / ")}</td><td class="muted">${x.surat_jalan||"-"}</td>
+    <td class="muted">${x.sumber}</td></tr>`).join("");
+  document.getElementById("infoDet").textContent = rows.length + " transaksi.";
+}
+document.getElementById("qDet").addEventListener("input", () => { clearTimeout(tmr); tmr = setTimeout(muatDetail, 300); });
+document.getElementById("tahunDet").addEventListener("change", muatDetail);
+
+document.getElementById("tabs").addEventListener("click", e => {
+  const b = e.target.closest("button[data-tab]");
+  if (!b) return;
+  document.querySelectorAll("#tabs button").forEach(x => x.classList.toggle("on", x === b));
+  ["ringkas","material","banding","detail"].forEach(t =>
+    document.getElementById("tab-"+t).style.display = t === b.dataset.tab ? "block" : "none");
+});
+
+muat();
+</script>
+<script src="/i18n-dict.js?v=7"></script>
+<script src="/i18n-add.js?v=1"></script>
+<script src="/i18n.js?v=7"></script>
+<script src="/auth-ui.js"></script>
+</body>
+</html>

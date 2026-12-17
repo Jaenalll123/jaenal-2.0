@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Portal Area · Asisten Data</title>
+<link rel="stylesheet" href="/portal.css?v=1" />
+  <link rel="stylesheet" href="/theme.css?v=1" />
+</head>
+<body class="p-body">
+<div class="p-wrap">
+  <header class="p-head">
+    <span class="p-logo"><img src="/img/jaenal.jpg" alt="JAENAL" style="height:34px;width:auto;display:block"></span>
+    <div>
+      <h1>Portal Tim Area</h1>
+      <p>Cek display toko atau ajukan investment / perbaikan.</p>
+    </div>
+    <div class="spacer"></div>
+    <a class="p-link" href="/dashboard">Dashboard</a>
+    <a class="p-link" href="/gudang">Gudang</a>
+    <a class="p-link" href="/">Tanya Data</a>
+    <span id="userBadge" style="margin-left:6px"></span>
+  </header>
+
+  <section class="p-step">
+    <h2>1. Pilih toko</h2>
+    <p class="hint">Masukkan <strong>store code</strong>, atau ketik nama toko untuk mencari kodenya.</p>
+    <form class="p-search" id="formCari">
+      <input id="q" placeholder="Contoh: SAAH3248 atau EB_PAGADEN SUBANG" autocomplete="off" autofocus />
+      <button class="p-btn" type="submit">Cari</button>
+    </form>
+    <div class="p-results" id="hasil"></div>
+  </section>
+
+  <section id="profilWrap" hidden>
+    <div class="p-step">
+      <div class="profil">
+        <div>
+          <h3 id="pNama">—</h3>
+          <div class="kode" id="pKode">—</div>
+          <div class="meta" id="pMeta"></div>
+          <div class="org">
+            <div><span>RSM</span><strong id="pRsm">—</strong></div>
+            <div><span>ABM</span><strong id="pAbm">—</strong></div>
+            <div><span>DM</span><strong id="pDm">—</strong></div>
+          </div>
+        </div>
+        <div class="stat-grid">
+          <div class="stat"><span>SO (unit)</span><strong id="sSo">—</strong></div>
+          <div class="stat"><span>Nilai penjualan</span><strong id="sNilai">—</strong></div>
+          <div class="stat"><span>Showcase</span><strong id="sShow">—</strong></div>
+          <div class="stat"><span>Promotor</span><strong id="sProm">—</strong></div>
+          <div class="stat"><span>Pengajuan aset</span><strong id="sAset">—</strong></div>
+          <div class="stat"><span>Aset terakhir</span><strong id="sTerakhir">—</strong></div>
+        </div>
+      </div>
+      <div class="history" id="histWrap" hidden>
+        <h2 style="font-size:13px;margin:14px 0 6px">Riwayat pengajuan</h2>
+        <table>
+          <thead><tr><th>Tanggal</th><th>Jenis</th><th>Kategori</th><th>Estimasi</th><th>Status</th></tr></thead>
+          <tbody id="histBody"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="tabs" id="tabs">
+      <button class="tab active" data-tab="foto">Cek Foto Display</button>
+      <button class="tab" data-tab="invest">Ajukan Investment</button>
+      <button class="tab" data-tab="maint">Ajukan Perbaikan</button>
+    </div>
+
+    <div class="p-step panel active" id="panel-foto">
+      <h2>Cek foto display</h2>
+      <p class="hint">Pemeriksaan foto sekarang terintegrasi dengan <b>POSM Submit Checking</b>:
+        planogram per tipe toko, review AI, koreksi, dan riwayat dalam satu tempat.</p>
+      <div class="grid2">
+        <div class="field">
+          <label>Kategori toko</label>
+          <select id="tipe">
+            <option value="realme_store">Realme Store</option>
+            <option value="sis_35">SIS 3.5</option>
+            <option value="sis_30">SIS 3.0</option>
+            <option value="erafone">Erafone</option>
+            <option value="no_counter">No Counter</option>
+          </select>
+        </div>
+        <div class="field">
+          <label>Catatan (opsional)</label>
+          <input id="catatan" placeholder="mis. sisi belakang demotable" />
+        </div>
+      </div>
+      <div style="margin-top:14px">
+        <button class="p-btn" id="btnKePosm" disabled>Buka POSM Submit Checking →</button>
+      </div>
+      <div class="hint" style="margin-top:8px">Store code &amp; tipe toko akan terbawa otomatis.</div>
+    </div>
+
+    <div class="p-step panel" id="panel-invest">
+      <h2>Ajukan investment baru</h2>
+      <p class="hint">Estimasi memakai median riwayat PO untuk material sejenis.</p>
+      <div class="grid2">
+        <div class="field">
+          <label>Kategori material</label>
+          <select id="invKategori">
+            <option value="SHOWCASE">Showcase</option>
+            <option value="WALLBAY">Wallbay</option>
+            <option value="NEON">Neon box</option>
+            <option value="BILLBOARD">Billboard</option>
+            <option value="SHOPSIGN">Shopsign</option>
+            <option value="POSM">POSM</option>
+            <option value="LAINNYA">Lainnya</option>
+          </select>
+        </div>
+        <div class="field">
+          <label>Jumlah unit</label>
+          <input id="invQty" type="number" min="1" value="1" />
+        </div>
+      </div>
+      <div class="field">
+        <label>Kebutuhan / deskripsi <span style="color:#e5484d">*</span></label>
+        <textarea id="invDesc" placeholder="mis. penambahan 1 showcase di area depan"></textarea>
+      </div>
+      <div class="field">
+        <label>Nama pemohon</label>
+        <input id="invPemohon" placeholder="Nama Anda" />
+      </div>
+      <div class="field">
+        <label>Toko baru? Tempel link Google Maps (opsional)</label>
+        <input id="invMaps" placeholder="https://maps.google.com/... atau koordinat" />
+      </div>
+      <div style="display:flex;gap:8px">
+        <button class="p-btn ghost" id="btnHitungInv">Hitung estimasi</button>
+        <button class="p-btn ghost" id="btnAnalisisInv">Analisis kelayakan</button>
+        <button class="p-btn" id="btnKirimInv">Kirim pengajuan</button>
+      </div>
+      <div id="estInv"></div>
+      <div id="analisisInv"></div>
+    </div>
+
+    <div class="p-step panel" id="panel-maint">
+      <h2>Ajukan perbaikan (maintenance)</h2>
+      <p class="hint">Estimasi memakai median biaya MAINTENANCE dari riwayat PO.</p>
+      <div class="field">
+        <label>Bagian yang diperbaiki <span style="color:#e5484d">*</span></label>
+        <textarea id="mntDesc" placeholder="mis. perbaikan lightbox depan toko"></textarea>
+      </div>
+      <div class="grid2">
+        <div class="field">
+          <label>Jumlah titik / unit</label>
+          <input id="mntQty" type="number" min="1" value="1" />
+        </div>
+        <div class="field">
+          <label>Nama pemohon</label>
+          <input id="mntPemohon" placeholder="Nama Anda" />
+        </div>
+      </div>
+      <div style="display:flex;gap:8px">
+        <button class="p-btn ghost" id="btnHitungMnt">Hitung estimasi</button>
+        <button class="p-btn ghost" id="btnAnalisisMnt">Analisis kelayakan</button>
+        <button class="p-btn" id="btnKirimMnt">Kirim pengajuan</button>
+      </div>
+      <div id="estMnt"></div>
+      <div id="analisisMnt"></div>
+    </div>
+  </section>
+</div>
+<script src="/i18n-dict.js?v=7"></script>
+<script src="/i18n-add.js?v=1"></script>
+<script src="/i18n.js?v=7"></script>
+<script src="/auth-ui.js"></script>
+<script src="/portal.js?v=2"></script>
+</body>
+</html>

@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Masuk · Asisten Data</title>
+<link rel="stylesheet" href="/styles.css?v=4" />
+<style>
+  body { display: grid; place-items: center; background: #f4f5fa; }
+  .login-card {
+    width: min(390px, 92vw); background: #fff; border-radius: 18px;
+    padding: 26px 24px; box-shadow: 0 20px 60px rgba(16, 24, 40, .12);
+    border: 1px solid #e5e7f0;
+  }
+  .login-card h1 { font-size: 18px; margin: 0 0 6px; letter-spacing: -.2px; }
+  .login-card p { font-size: 12.5px; color: #6b7280; margin: 0 0 18px; line-height: 1.55; }
+  .login-card input {
+    width: 100%; padding: 11px 13px; border: 1px solid #e5e7f0; border-radius: 10px;
+    font-family: inherit; font-size: 14px; outline: 0; background: #fcfcfe; margin-bottom: 9px;
+  }
+  .login-card input:focus { border-color: #b9bdf7; box-shadow: 0 0 0 3px rgba(99,102,241,.12); }
+  .login-card button {
+    width: 100%; margin-top: 4px; padding: 11px; border: 0; border-radius: 10px;
+    background: linear-gradient(135deg, #4f46e5, #6d28d9); color: #fff;
+    font-family: inherit; font-size: 14px; font-weight: 600; cursor: pointer;
+  }
+  .login-card button:hover { filter: brightness(1.06); }
+  .err { color: #b42318; font-size: 12.5px; margin-top: 10px; min-height: 16px; }
+  .brand { display: flex; align-items: center; gap: 10px; margin-bottom: 18px; }
+  .brand-mark {
+    width: 34px; height: 34px; border-radius: 10px; display: grid; place-items: center;
+    background: linear-gradient(135deg, #6366f1, #8b5cf6); color: #fff; font-weight: 800;
+  }
+  .hint { font-size: 11px; color: #9aa1b1; margin-top: 12px; line-height: 1.6; }
+</style>
+  <link rel="stylesheet" href="/theme.css?v=1" />
+</head>
+<body>
+<form class="login-card" id="loginForm">
+  <div class="brand">
+    <div class="brand-mark">A</div>
+    <strong>Asisten Data</strong>
+  </div>
+  <h1>Masuk</h1>
+  <p>Gunakan akun admin atau akun area yang diberikan administrator.</p>
+  <input id="username" placeholder="Username" autocomplete="username" autofocus />
+  <input id="password" type="password" placeholder="Kata sandi" autocomplete="current-password" />
+  <button type="submit">Masuk</button>
+  <div class="err" id="err"></div>
+  <div class="hint">Area: hanya bisa mengajukan &amp; melihat stok.<br>Admin: bisa menyetujui, suplai, dan mengubah data.</div>
+</form>
+<script>
+  document.getElementById("loginForm").addEventListener("submit", async (e) => {
+    e.preventDefault();
+    const err = document.getElementById("err");
+    err.textContent = "";
+    try {
+      const res = await fetch("/api/login", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          username: document.getElementById("username").value.trim(),
+          password: document.getElementById("password").value,
+        }),
+      });
+      const data = await res.json();
+      if (data.ok) {
+        window.location.href = data.role === "admin" ? "/dashboard" : "/portal";
+      } else {
+        err.textContent = data.error || "Username atau kata sandi salah.";
+      }
+    } catch {
+      err.textContent = "Tidak dapat menghubungi server.";
+    }
+  });
+</script>
+<script src="/i18n-dict.js?v=7"></script>
+<script src="/i18n-add.js?v=1"></script>
+<script src="/i18n.js?v=7"></script>
+</body>
+</html>

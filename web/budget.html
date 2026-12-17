@@ -1,0 +1,315 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Budget Branding Monitor</title>
+<style>
+  :root {
+    --bg:#f5f6fa; --panel:#ffffff; --panel2:#fafbfe; --line:#e6e8f0;
+    --ink:#14161f; --muted:#6b7280; --cyan:#2563eb; --green:#16a34a;
+    --amber:#d97706; --red:#dc2626; --violet:#7c3aed;
+  }
+  * { box-sizing:border-box; }
+  body { margin:0; background:var(--bg); color:var(--ink); font-family:"Inter","Segoe UI",system-ui,sans-serif; }
+  header { display:flex; align-items:center; gap:10px; padding:12px 20px;
+           border-bottom:1px solid var(--line); background:linear-gradient(180deg,#0b1626,#070d18); flex-wrap:wrap; }
+  .logo { background:var(--amber); color:#231800; font-weight:800; padding:3px 10px; border-radius:6px; }
+  header h1 { font-size:15px; margin:0; letter-spacing:.4px; }
+  header .sub { font-size:11px; color:var(--muted); }
+  header .spacer { flex:1; }
+  header button, header a { color:#cfe0ff; text-decoration:none; font-size:11.5px; border:1px solid var(--line);
+    padding:6px 10px; border-radius:7px; background:#0f1b2d; cursor:pointer; }
+  header button.primary { background:#f59e0b; color:#231800; border-color:#f59e0b; font-weight:650; }
+  .wrap { max-width:1400px; margin:0 auto; padding:16px 18px 40px; }
+  .kpi-row { display:grid; grid-template-columns:repeat(5,1fr); gap:10px; margin-bottom:14px; }
+  .kpi { background:linear-gradient(160deg,var(--panel2),var(--panel)); border:1px solid var(--line);
+         border-radius:12px; padding:13px 15px; position:relative; overflow:hidden; }
+  .kpi::after { content:""; position:absolute; left:0; top:0; bottom:0; width:3px; background:var(--cyan); }
+  .kpi.green::after{background:var(--green)} .kpi.amber::after{background:var(--amber)}
+  .kpi.red::after{background:var(--red)} .kpi.violet::after{background:var(--violet)}
+  .kpi span { font-size:10px; letter-spacing:.09em; text-transform:uppercase; color:var(--muted); }
+  .kpi strong { display:block; font-size:22px; margin-top:5px; letter-spacing:-.5px; white-space:nowrap; }
+  .kpi small { font-size:10.5px; color:var(--muted); }
+  .grid { display:grid; gap:12px; margin-bottom:14px; }
+  .g2 { grid-template-columns:1.3fr .7fr; }
+  .g3 { grid-template-columns:1fr 1fr 1fr; }
+  .card { background:var(--panel); border:1px solid var(--line); border-radius:12px; padding:14px 16px; }
+  .card h2 { font-size:12px; letter-spacing:.08em; text-transform:uppercase; color:#4b5563;
+             margin:0 0 12px; font-weight:600; }
+  .card svg { width:100%; height:auto; display:block; }
+  .bar-row { display:grid; grid-template-columns:170px 1fr 120px; gap:9px; align-items:center;
+             font-size:11.5px; margin-bottom:7px; }
+  .bar-row .nm { color:#374151; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+  .bar-track { height:9px; background:#eef0f6; border-radius:99px; overflow:hidden; }
+  .bar-fill { height:100%; border-radius:99px; background:linear-gradient(90deg,#0ea5e9,#38bdf8); }
+  .bar-row .vl { text-align:right; color:#4b5563; white-space:nowrap; }
+  .donut-wrap { display:flex; align-items:center; gap:18px; }
+  .donut { width:150px; height:150px; border-radius:50%; position:relative;
+           background:conic-gradient(var(--green) 0 var(--p1), var(--red) var(--p1) 100%); }
+  .donut::after { content:""; position:absolute; inset:22px; border-radius:50%; background:var(--panel); }
+  .donut-center { position:absolute; inset:0; display:flex; flex-direction:column; align-items:center; justify-content:center; z-index:2; }
+  .donut-center b { font-size:19px; } .donut-center span { font-size:10px; color:var(--muted); }
+  .legend { font-size:11.5px; display:flex; flex-direction:column; gap:8px; }
+  .legend i { width:9px; height:9px; border-radius:50%; display:inline-block; margin-right:6px; }
+  .legend b { margin-left:6px; color:#fff; }
+  table { width:100%; border-collapse:collapse; font-size:11.5px; }
+  th { text-align:left; color:var(--muted); font-size:9.5px; text-transform:uppercase;
+       letter-spacing:.06em; padding:7px 6px; border-bottom:1px solid var(--line); white-space:nowrap; }
+  td { padding:7px 6px; border-bottom:1px solid #f1f3f9; white-space:nowrap; }
+  .num { text-align:right; font-variant-numeric:tabular-nums; }
+  .scroll { max-height:300px; overflow:auto; }
+  .empty { padding:18px; text-align:center; color:var(--muted); font-size:12px; }
+  .note { background:#fffdf5; border:1px solid #ffe9a8; border-radius:10px; padding:12px 14px;
+          font-size:11.5px; color:#5c4a00; line-height:1.7; }
+  .note b { color:#3a2b00; }
+  @media(max-width:1100px){ .kpi-row{grid-template-columns:1fr 1fr} .g2,.g3{grid-template-columns:1fr} }
+</style>
+  <link rel="stylesheet" href="/theme.css?v=1" />
+</head>
+<body>
+<header>
+  <span class="logo"><img src="/img/jaenal.jpg" alt="JAENAL" style="height:30px;width:auto;display:block"></span>
+  <div>
+    <h1>BUDGET &amp; EXPENSE BRANDING</h1>
+    <div class="sub" id="sub">Memuat data…</div>
+  </div>
+  <div class="spacer"></div>
+  <span id="upStatus" style="font-size:11px;color:#6b7280"></span>
+  <button class="primary" id="btnPo" data-admin-only>⟳ Update Master PO</button>
+  <button class="primary" id="btnInv" data-admin-only>⟳ Update Invoice</button>
+  <input type="file" id="filePo" accept=".xlsx,.xlsm" hidden />
+  <input type="file" id="fileInv" accept=".xlsx,.xlsm" hidden />
+  <a href="/posm">POSM</a>
+  <a href="/dashboard">Dashboard</a>
+  <span id="userBadge"></span>
+</header>
+
+<div class="wrap">
+  <div class="kpi-row">
+    <div class="kpi"><span>Total PO</span><strong id="kPo">—</strong><small id="kPoSub">—</small></div>
+    <div class="kpi green"><span>Invoice terbayar</span><strong id="kLunas">—</strong><small id="kLunasSub">—</small></div>
+    <div class="kpi red"><span>Belum dibayar</span><strong id="kBelum">—</strong><small id="kBelumSub">—</small></div>
+    <div class="kpi amber"><span>Rasio terbayar</span><strong id="kRasio">—</strong><small>lunas / total invoice</small></div>
+    <div class="kpi violet"><span>Outstanding</span><strong id="kOut">—</strong><small id="kOutSub">kewajiban berjalan</small></div>
+  </div>
+  <p id="catatan" style="font-size:11px;color:#6b7280;margin:-6px 0 14px 2px"></p>
+
+  <div class="grid g2">
+    <div class="card">
+      <h2>Perbandingan tahun ke tahun</h2>
+      <div id="chartYoy"></div>
+    </div>
+    <div class="card">
+      <h2>Status pembayaran</h2>
+      <div class="donut-wrap">
+        <div class="donut" id="donut"><div class="donut-center"><b id="dTotal">—</b><span>invoice</span></div></div>
+        <div class="legend">
+          <div><i style="background:#22c55e"></i>Lunas <b id="lLunas">—</b></div>
+          <div><i style="background:#ef4444"></i>Belum <b id="lBelum">—</b></div>
+        </div>
+      </div>
+      <h2 style="margin-top:18px">Kategori pekerjaan (dari PO)</h2>
+      <div id="kategoriBars"></div>
+    </div>
+  </div>
+
+  <div class="card" style="margin-bottom:14px">
+    <h2>Tren bulanan: PO vs invoice terbayar</h2>
+    <div id="chartBulan"></div>
+  </div>
+
+  <div class="grid g2">
+    <div class="card">
+      <h2>Top vendor (nilai PO)</h2>
+      <div class="scroll">
+        <table><thead><tr><th>Vendor</th><th class="num">PO</th><th class="num">Nilai</th></tr></thead>
+          <tbody id="tbodyVendor"></tbody></table>
+      </div>
+    </div>
+    <div class="card">
+      <h2>Rekomendasi &amp; kalkulasi</h2>
+      <div class="note" id="rekomendasi">—</div>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>Rekap per tahun</h2>
+    <table><thead><tr><th>Tahun</th><th class="num">PO</th><th class="num">Invoice lunas</th>
+      <th class="num">Belum bayar</th><th class="num">Invoice ÷ PO</th></tr></thead>
+      <tbody id="tbodyYoy"></tbody></table>
+  </div>
+</div>
+
+<script>
+  const $ = (s) => document.querySelector(s);
+  const num = (n) => Number(n || 0).toLocaleString("id-ID");
+  const jt = (n) => "Rp " + (Number(n || 0) / 1e9).toFixed(2) + " M";
+
+  function barRow(nama, nilai, maks, warna) {
+    const w = Math.max(2, (nilai / (maks || 1)) * 100);
+    const c = warna || "#38bdf8";
+    return `<div class="bar-row">
+      <div class="nm" title="${nama}">${nama}</div>
+      <div class="bar-track"><div class="bar-fill"
+        style="width:${w}%;background:linear-gradient(90deg,${c}88,${c})"></div></div>
+      <div class="vl"><b style="color:${c}">${jt(nilai)}</b></div>
+    </div>`;
+  }
+
+  function chartYoy(data) {
+    if (!data.length) return '<div class="empty">Belum ada data.</div>';
+    const W = 640, H = 260, padL = 58, padR = 12, padT = 14, padB = 40;
+    const innerW = W - padL - padR, innerH = H - padT - padB;
+    const maks = Math.max(...data.flatMap((d) => [d.po, d.lunas, d.belum]), 1);
+    const y = (v) => padT + innerH - (v / maks) * innerH;
+    const grup = data.length;
+    const gw = innerW / grup;
+    const bw = Math.min(26, (gw * 0.62) / 3);
+    const warna = ["#38bdf8", "#22c55e", "#ef4444"];
+    let bars = "";
+    data.forEach((d, i) => {
+      [d.po, d.lunas, d.belum].forEach((v, k) => {
+        const x = padL + i * gw + gw * 0.2 + k * (bw + 3);
+        const h = Math.max(1, padT + innerH - y(v));
+        bars += `<rect x="${x.toFixed(1)}" y="${y(v).toFixed(1)}" width="${bw}" height="${h.toFixed(1)}"
+          rx="2" fill="${warna[k]}"><title>${d.tahun} · ${['PO','Lunas','Belum'][k]}: ${jt(v)}</title></rect>`;
+      });
+      bars += `<text x="${padL + i * gw + gw / 2}" y="${H - padB + 18}" font-size="11" fill="#4b5563"
+        text-anchor="middle">${d.tahun}</text>`;
+    });
+    const grid = [0, .25, .5, .75, 1].map((f) => {
+      const v = maks * f;
+      return `<line x1="${padL}" y1="${y(v)}" x2="${W - padR}" y2="${y(v)}" stroke="#eef0f6"/>
+        <text x="${padL - 8}" y="${y(v) + 3}" font-size="9" fill="#6b7f9e" text-anchor="end">${jt(v)}</text>`;
+    }).join("");
+    return `<svg viewBox="0 0 ${W} ${H}">${grid}${bars}</svg>
+      <div class="legend" style="flex-direction:row;gap:16px;margin-top:6px">
+        <span><i style="background:#38bdf8"></i>PO</span>
+        <span><i style="background:#22c55e"></i>Lunas</span>
+        <span><i style="background:#ef4444"></i>Belum bayar</span></div>`;
+  }
+
+  function chartBulan(po, inv) {
+    const bulan = [...new Set([...po.map((x) => x.bulan), ...inv.map((x) => x.bulan)])].sort().slice(-18);
+    if (!bulan.length) return '<div class="empty">Belum ada data.</div>';
+    const mapPo = Object.fromEntries(po.map((x) => [x.bulan, x.total]));
+    const mapInv = Object.fromEntries(inv.map((x) => [x.bulan, x.total]));
+    const W = 1100, H = 280, padL = 64, padR = 14, padT = 16, padB = 42;
+    const innerW = W - padL - padR, innerH = H - padT - padB;
+    const maks = Math.max(...bulan.map((b) => Math.max(mapPo[b] || 0, mapInv[b] || 0)), 1);
+    const x = (i) => padL + (bulan.length === 1 ? innerW / 2 : (i / (bulan.length - 1)) * innerW);
+    const y = (v) => padT + innerH - (v / maks) * innerH;
+    const garis = (map, warna) => {
+      const pts = bulan.map((b, i) => `${x(i).toFixed(1)},${y(map[b] || 0).toFixed(1)}`).join(" ");
+      const dots = bulan.map((b, i) => `<circle cx="${x(i).toFixed(1)}" cy="${y(map[b] || 0).toFixed(1)}"
+        r="3" fill="${warna}"><title>${b}: ${jt(map[b] || 0)}</title></circle>`).join("");
+      return `<polyline points="${pts}" fill="none" stroke="${warna}" stroke-width="2.4"/>${dots}`;
+    };
+    const grid = [0, .25, .5, .75, 1].map((f) => {
+      const v = maks * f;
+      return `<line x1="${padL}" y1="${y(v)}" x2="${W - padR}" y2="${y(v)}" stroke="#eef0f6"/>
+        <text x="${padL - 8}" y="${y(v) + 3}" font-size="9" fill="#6b7f9e" text-anchor="end">${jt(v)}</text>`;
+    }).join("");
+    const label = bulan.map((b, i) => i % 2 === 0
+      ? `<text x="${x(i)}" y="${H - 14}" font-size="9" fill="#4b5563" text-anchor="middle">${b}</text>` : "").join("");
+    return `<svg viewBox="0 0 ${W} ${H}">${grid}${garis(mapPo, "#38bdf8")}${garis(mapInv, "#22c55e")}${label}</svg>
+      <div class="legend" style="flex-direction:row;gap:16px;margin-top:6px">
+        <span><i style="background:#38bdf8"></i>PO</span>
+        <span><i style="background:#22c55e"></i>Invoice terbayar</span></div>`;
+  }
+
+  (async () => {
+    const d = await (await fetch("/api/budget")).json();
+    if (!d.ok) { $("#sub").textContent = d.error; return; }
+    const r = d.ringkasan;
+
+    $("#kPo").textContent = jt(r.total_po);
+    $("#kPoSub").textContent = `${num(r.jumlah_po)} PO · ${r.tahun_awal}–${r.tahun_akhir}`;
+    $("#kLunas").textContent = jt(r.lunas);
+    $("#kLunasSub").textContent = `${num(r.jumlah_invoice)} invoice`;
+    $("#kBelum").textContent = jt(r.belum);
+    $("#kBelumSub").textContent = "belum dibayar";
+    $("#kRasio").textContent = r.rasio_lunas + "%";
+    $("#kOut").textContent = jt(r.belum);
+    $("#kOutSub").textContent = "belum dibayar (NOT YET PAID)";
+    $("#catatan").textContent = r.catatan || "";
+    $("#sub").textContent = `PO ${jt(r.total_po)} · invoice ${jt(r.total_invoice)} · ${r.tahun_awal}–${r.tahun_akhir}`;
+
+    $("#chartYoy").innerHTML = chartYoy(d.yoy || []);
+    $("#chartBulan").innerHTML = chartBulan(d.bulan_po || [], d.bulan_invoice || []);
+
+    const p1 = r.total_invoice ? Math.round((r.lunas / r.total_invoice) * 100) : 0;
+    $("#donut").style.setProperty("--p1", p1 + "%");
+    $("#dTotal").textContent = num(r.jumlah_invoice);
+    $("#lLunas").textContent = jt(r.lunas);
+    $("#lBelum").textContent = jt(r.belum);
+
+    const kat = d.kategori || [];
+    const maksKat = Math.max(...kat.map((x) => x.total), 1);
+    $("#kategoriBars").innerHTML = kat.slice(0, 7).map((x, i) =>
+      barRow(x.kategori, x.total, maksKat, ["#38bdf8", "#7c3aed", "#22c55e", "#f59e0b",
+        "#ef4444", "#0ea5e9", "#a78bfa"][i % 7])).join("")
+      || '<div class="empty">Tidak ada data.</div>';
+
+    $("#tbodyVendor").innerHTML = (d.vendor_po || []).map((v) =>
+      `<tr><td>${v.vendor || "-"}</td><td class="num">${num(v.n)}</td>
+       <td class="num">${jt(v.total)}</td></tr>`).join("")
+      || '<tr><td colspan="3" class="empty">Tidak ada data.</td></tr>';
+
+    $("#tbodyYoy").innerHTML = (d.yoy || []).map((y) =>
+      `<tr><td><b>${y.tahun}</b></td><td class="num">${jt(y.po)}</td>
+       <td class="num" style="color:#22c55e">${jt(y.lunas)}</td>
+       <td class="num" style="color:#ef4444">${jt(y.belum)}</td>
+       <td class="num">${y.rasio == null ? "—" : y.rasio + "%"}</td></tr>`).join("")
+      || '<tr><td colspan="5" class="empty">Tidak ada data.</td></tr>';
+
+    // rekomendasi sederhana
+    const yoy = d.yoy || [];
+    const terakhir = yoy[yoy.length - 1], sebelum = yoy[yoy.length - 2];
+    let growth = null;
+    if (terakhir && sebelum && sebelum.po) {
+      growth = ((terakhir.po - sebelum.po) / sebelum.po) * 100;
+    }
+    const efisiensi = terakhir && terakhir.po ? (terakhir.lunas / terakhir.po) * 100 : null;
+    const pesan = [];
+    if (growth !== null) {
+      pesan.push(`Nilai PO ${terakhir.tahun} ${growth >= 0 ? "naik" : "turun"} <b>${Math.abs(growth).toFixed(1)}%</b> dibanding ${sebelum.tahun}.`);
+    }
+    if (efisiensi !== null) {
+      pesan.push(`Invoice terbayar ${terakhir.tahun} mencapai <b>${efisiensi.toFixed(1)}%</b> dari nilai PO tahun tersebut.`);
+    }
+    pesan.push(`Outstanding saat ini <b>${jt(r.belum)}</b> dari ${num(r.jumlah_invoice)} invoice — siapkan dana pembayaran vendor.`);
+    $("#rekomendasi").innerHTML = pesan.join("<br>");
+
+    ["btnPo", "btnInv"].forEach((id) => $("#" + id).addEventListener("click",
+      () => $("#" + id.replace("btn", "file")).click()));
+    $("#filePo").addEventListener("change", (e) => unggah("po", e.target.files[0]));
+    $("#fileInv").addEventListener("change", (e) => unggah("invoice", e.target.files[0]));
+  })();
+
+  async function unggah(jenis, file) {
+    if (!file) return;
+    $("#upStatus").textContent = `Mengunggah ${file.name}…`;
+    const data = await new Promise((res) => {
+      const r = new FileReader();
+      r.onload = () => res(r.result);
+      r.readAsDataURL(file);
+    });
+    try {
+      const d = await (await fetch("/api/budget/upload", {
+        method: "POST", headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ jenis, name: file.name, data }),
+      })).json();
+      if (!d.ok) { $("#upStatus").textContent = "Gagal: " + d.error; return; }
+      alert("Update berhasil.\n" + JSON.stringify(d.hasil));
+      location.reload();
+    } catch { $("#upStatus").textContent = "Gagal mengunggah."; }
+  }
+</script>
+<script src="/i18n-dict.js?v=7"></script>
+<script src="/i18n-add.js?v=1"></script>
+<script src="/i18n.js?v=7"></script>
+<script src="/auth-ui.js"></script>
+</body>
+</html>

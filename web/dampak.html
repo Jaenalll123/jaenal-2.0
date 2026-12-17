@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Dampak & Time-Study</title>
+<link rel="stylesheet" href="/theme.css?v=1" />
+<style>
+  :root { --bg:#f5f6fa; --card:#fff; --line:#e6e8f0; --ink:#14161f; --muted:#6b7280; --y:#f4b400; }
+  * { box-sizing:border-box; }
+  body { margin:0; background:var(--bg); color:var(--ink); font-family:"Inter","Segoe UI",system-ui,sans-serif; }
+  header { display:flex; align-items:center; gap:12px; padding:12px 20px; background:#14161f; color:#fff; flex-wrap:wrap; }
+  .logo { background:var(--y); color:#2b2200; font-weight:800; padding:3px 10px; border-radius:7px; }
+  header h1 { font-size:15px; margin:0; }
+  header .sub { font-size:11.5px; color:#9aa1b1; }
+  header .spacer { flex:1; }
+  header a { color:#dfe3ee; text-decoration:none; font-size:12px; border:1px solid #2b3040; padding:6px 10px; border-radius:8px; }
+  .wrap { max-width:1300px; margin:0 auto; padding:16px 18px 40px; }
+  .kpi-row { display:grid; grid-template-columns:repeat(5,1fr); gap:10px; margin-bottom:14px; }
+  .kpi { background:var(--card); border:1px solid var(--line); border-radius:12px; padding:12px 14px; position:relative; overflow:hidden; }
+  .kpi::after { content:""; position:absolute; left:0; top:0; bottom:0; width:3px; background:#2563eb; }
+  .kpi.green::after{background:#16a34a} .kpi.amber::after{background:#d97706}
+  .kpi.red::after{background:#dc2626} .kpi.violet::after{background:#7c3aed}
+  .kpi span { font-size:10px; text-transform:uppercase; letter-spacing:.08em; color:var(--muted); }
+  .kpi strong { display:block; font-size:22px; margin-top:4px; white-space:nowrap; }
+  .kpi small { font-size:10.5px; color:var(--muted); }
+  .card { background:var(--card); border:1px solid var(--line); border-radius:13px; padding:14px 16px; }
+  .card h2 { font-size:12px; text-transform:uppercase; letter-spacing:.07em; color:#4b5563; margin:0 0 10px; }
+  table { width:100%; border-collapse:collapse; font-size:11.5px; }
+  th { text-align:left; font-size:9.5px; text-transform:uppercase; color:#9aa1b1; padding:7px 6px; border-bottom:1px solid var(--line); white-space:nowrap; }
+  td { padding:6px; border-bottom:1px solid #f1f3f9; white-space:nowrap; }
+  .num { text-align:right; font-variant-numeric:tabular-nums; }
+  input { width:88px; font-family:inherit; font-size:11.5px; border:1px solid var(--line); border-radius:7px; padding:6px 8px; background:#fcfcfe; }
+  input.wide { width:190px; }
+  button { font-family:inherit; font-size:12.5px; font-weight:650; border:0; border-radius:8px; padding:9px 14px; background:var(--y); color:#332700; cursor:pointer; }
+  button.ghost { background:#fff; color:#374151; border:1px solid var(--line); }
+  .bar { display:flex; gap:8px; align-items:center; margin-bottom:12px; flex-wrap:wrap; }
+  .pill { font-size:9.5px; padding:2px 7px; border-radius:999px; background:#eef2ff; color:#3730a3; }
+  .pill.ok { background:#e8f8ef; color:#0f8a45; }
+  .note { background:#fffdf5; border:1px solid #ffe9a8; border-radius:10px; padding:11px 14px; font-size:11.5px; color:#5c4a00; line-height:1.6; margin-top:10px; }
+  @media(max-width:1050px){ .kpi-row{grid-template-columns:1fr 1fr} }
+</style>
+</head>
+<body>
+<header>
+  <span class="logo"><img src="/img/jaenal.jpg" alt="JAENAL" style="height:30px;width:auto;display:block"></span>
+  <div><h1>DAMPAK &amp; TIME-STUDY</h1><div class="sub" id="sub">Ukur sebelum vs sesudah adopsi</div></div>
+  <div class="spacer"></div>
+  <a href="/dashboard">Dashboard</a><a href="/posm">POSM</a><a href="/budget">Budget</a>
+  <span id="userBadge"></span>
+</header>
+
+<div class="wrap">
+  <div class="kpi-row">
+    <div class="kpi"><span>Proses diukur</span><strong id="kProses">—</strong><small>5 proses kunci</small></div>
+    <div class="kpi green"><span>Sudah terukur</span><strong id="kTerukur">—</strong><small>status terukur</small></div>
+    <div class="kpi violet"><span>Hemat jam/bulan</span><strong id="kJam">—</strong><small id="kJamSub">—</small></div>
+    <div class="kpi amber"><span>Hemat Rp/bulan</span><strong id="kRp">—</strong><small>asumsi Rp 120 rb/jam</small></div>
+    <div class="kpi red"><span>Error turun</span><strong id="kError">—</strong><small>kasus/bulan</small></div>
+  </div>
+
+  <div class="card">
+    <h2>Time-study per proses</h2>
+    <div class="bar">
+      <span style="font-size:11px;color:#6b7280">
+        Bingung? Klik <b>Isi otomatis</b> untuk memakai nilai saran sistem, lalu koreksi bila perlu.
+        Kolom <b>Sesudah</b> = waktu proses setelah memakai JAENAL 2.0; <b>Frekuensi</b> = berapa kali per bulan.
+      </span>
+    </div>
+    <table>
+      <thead><tr><th>Proses</th><th>Kategori</th><th class="num">Sebelum (menit)</th>
+        <th class="num">Sesudah (menit)</th><th class="num">Frekuensi/bln</th>
+        <th class="num">Error sebelum</th><th class="num">Error sesudah</th>
+        <th class="num">Hemat jam/bln</th><th class="num">Hemat %</th><th>Status</th></tr></thead>
+      <tbody id="tbody"></tbody>
+    </table>
+    <div class="bar" style="margin-top:12px">
+      <button id="btnSimpan">Simpan pengukuran</button>
+      <button id="btnOtomatis" class="ghost">Isi otomatis (saran sistem)</button>
+      <span id="hint" style="font-size:11px;color:#9aa1b1"></span>
+    </div>
+    <div class="note">
+      <b>Catatan metodologi:</b> kolom “Sebelum” adalah baseline estimasi dari arsip/wawancara.
+      Setelah sistem dipakai, catat waktu aktual 3 kali pengukuran dan ambil rata-rata.
+      Hemat jam/bulan = (sebelum − sesudah) × frekuensi ÷ 60.
+      Nilai rupiah memakai asumsi Rp 120.000/jam dan bisa disesuaikan.
+    </div>
+  </div>
+</div>
+
+<script>
+  const $ = (s) => document.querySelector(s);
+  const num = (n) => Number(n || 0).toLocaleString("id-ID");
+  const rp = (n) => "Rp " + Number(n || 0).toLocaleString("id-ID");
+  let data = [];
+
+  async function muat() {
+    const d = await (await fetch("/api/dampak")).json();
+    data = d.baris || [];
+    const r = d.ringkasan || {};
+    $("#kProses").textContent = num(r.proses);
+    $("#kTerukur").textContent = `${num(r.terukur)}/${num(r.proses)}`;
+    $("#kTerukur").nextElementSibling.textContent =
+      `${num(r.terukur)} terukur · ${num(r.otomatis || 0)} otomatis`;
+    $("#kJam").textContent = num(r.hemat_jam_bulan) + " jam";
+    $("#kJamSub").textContent = num(r.hemat_jam_tahun) + " jam/tahun";
+    $("#kRp").textContent = rp(r.hemat_rupiah_bulan);
+    $("#kError").textContent = num(r.error_turun);
+    $("#sub").textContent = r.terukur
+      ? `${num(r.terukur)} proses sudah terukur · ${num(r.hemat_jam_bulan)} jam/bulan`
+      : "Baseline masih estimasi — lakukan pengukuran";
+
+    $("#tbody").innerHTML = data.map((x) => `<tr>
+      <td>${x.nama}</td>
+      <td>${x.kategori || "-"}</td>
+      <td class="num">${num(x.sebelum_menit)}</td>
+      <td class="num"><input type="number" min="0" step="0.5" data-id="${x.id}" data-kol="sesudah" value="${x.sesudah_menit ?? ""}" /></td>
+      <td class="num"><input type="number" min="0" step="1" data-id="${x.id}" data-kol="frekuensi" value="${x.frekuensi_bulan ?? ""}" /></td>
+      <td class="num">${num(x.error_sebelum)}</td>
+      <td class="num"><input type="number" min="0" step="1" data-id="${x.id}" data-kol="error_sesudah" value="${x.error_sesudah ?? ""}" /></td>
+      <td class="num">${x.hemat_jam_bulan == null ? "—" : num(x.hemat_jam_bulan)}</td>
+      <td class="num">${x.persen == null ? "—" : x.persen + "%"}</td>
+      <td>${x.status === "terukur" ? '<span class="pill ok">terukur</span>'
+        : (x.status === "otomatis" ? '<span class="pill">otomatis</span>'
+        : '<span class="pill">estimasi</span>')}</td>
+    </tr>`).join("");
+  }
+
+  $("#btnSimpan").addEventListener("click", async () => {
+    const baris = [];
+    document.querySelectorAll("input[data-id]").forEach((el) => {
+      const id = Number(el.dataset.id);
+      let row = baris.find((b) => b.id === id);
+      if (!row) { row = { id }; baris.push(row); }
+      const v = el.value === "" ? null : Number(el.value);
+      if (el.dataset.kol === "sesudah") row.sesudah_menit = v;
+      else if (el.dataset.kol === "error_sesudah") row.error_sesudah = v;
+      else if (el.dataset.kol === "frekuensi") row.frekuensi_bulan = v;
+    });
+    // frekuensi belum didukung simpan; kirim sebagai catatan? gunakan endpoint baru di bawah
+    for (const row of baris) row.status = row.sesudah_menit != null ? "terukur" : "estimasi";
+    const d = await (await fetch("/api/dampak/simpan", {
+      method: "POST", headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ baris }),
+    })).json();
+    $("#hint").textContent = d.ok ? "Tersimpan." : ("Gagal: " + (d.error || ""));
+    muat();
+  });
+
+  document.querySelector("#btnOtomatis").addEventListener("click", async () => {
+    if (!confirm("Isi kolom Sesudah dengan nilai saran sistem? Anda bisa mengoreksi setelahnya.")) return;
+    const d = await (await fetch("/api/dampak/otomatis", { method: "POST" })).json();
+    document.querySelector("#hint").textContent = d.ok
+      ? "Terisi " + d.terisi + " baris (status: otomatis)." : "Gagal.";
+    muat();
+  });
+
+  muat();
+</script>
+<script src="/i18n-dict.js?v=7"></script>
+<script src="/i18n-add.js?v=1"></script>
+<script src="/i18n.js?v=7"></script>
+<script src="/auth-ui.js"></script>
+</body>
+</html>

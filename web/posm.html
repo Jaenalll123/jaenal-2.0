@@ -1,0 +1,366 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>POSM Launch Monitor · Asisten Data</title>
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+<style>
+  :root {
+    --bg:#f5f6fa; --panel:#ffffff; --panel2:#fafbfe; --line:#e6e8f0;
+    --ink:#14161f; --muted:#6b7280; --cyan:#2563eb; --green:#16a34a;
+    --amber:#d97706; --red:#dc2626; --violet:#7c3aed;
+  }
+  * { box-sizing: border-box; }
+  body { margin:0; background:var(--bg); color:var(--ink);
+         font-family:"Inter","Segoe UI",system-ui,sans-serif; }
+  header { display:flex; align-items:center; gap:14px; padding:12px 20px;
+           border-bottom:1px solid var(--line); background:linear-gradient(180deg,#0b1626,#070d18); }
+  .logo { background:var(--amber); color:#231800; font-weight:800; padding:3px 10px; border-radius:6px; }
+  header h1 { font-size:15px; margin:0; letter-spacing:.4px; }
+  header .sub { font-size:11px; color:var(--muted); }
+  header .spacer { flex:1; }
+  header a, header button { color:#cfe0ff; text-decoration:none; font-size:11.5px;
+    border:1px solid var(--line); padding:6px 10px; border-radius:7px; background:#0f1b2d; cursor:pointer; }
+  .wrap { max-width:1440px; margin:0 auto; padding:16px 18px 40px; }
+  .kpi-row { display:grid; grid-template-columns:repeat(6,1fr); gap:10px; margin-bottom:14px; }
+  .kpi { background:linear-gradient(160deg,var(--panel2),var(--panel)); border:1px solid var(--line);
+         border-radius:12px; padding:13px 15px; position:relative; overflow:hidden; }
+  .kpi::after { content:""; position:absolute; left:0; top:0; bottom:0; width:3px; background:var(--cyan); }
+  .kpi.green::after { background:var(--green); } .kpi.amber::after { background:var(--amber); }
+  .kpi.red::after { background:var(--red); } .kpi.violet::after { background:var(--violet); }
+  .kpi span { font-size:10px; letter-spacing:.09em; text-transform:uppercase; color:var(--muted); }
+  .kpi strong { display:block; font-size:25px; margin-top:5px; letter-spacing:-.5px; }
+  .kpi small { font-size:10.5px; color:var(--muted); }
+  .grid { display:grid; grid-template-columns:1.25fr .85fr; gap:12px; margin-bottom:14px; }
+  .grid3 { display:grid; grid-template-columns:1fr 1fr 1fr; gap:12px; margin-bottom:14px; }
+  .card { background:var(--panel); border:1px solid var(--line); border-radius:12px; padding:14px 16px; }
+  .card h2 { font-size:12px; letter-spacing:.08em; text-transform:uppercase; color:#4b5563;
+             margin:0 0 12px; font-weight:600; }
+  .bar-row { display:grid; grid-template-columns:150px 1fr 74px; gap:9px; align-items:center;
+             font-size:11.5px; margin-bottom:7px; }
+  .bar-row .nm { color:#374151; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+  .bar-track { height:9px; background:#eef0f6; border-radius:99px; overflow:hidden; }
+  .bar-fill { height:100%; border-radius:99px; background:linear-gradient(90deg,#0ea5e9,#38bdf8); }
+  .bar-row .vl { text-align:right; color:#4b5563; white-space:nowrap; }
+  .bar-row .vl b { color:#fff; }
+  .kpi strong { white-space:nowrap; }
+  td, th { white-space:nowrap; }
+  .donut-wrap { display:flex; align-items:center; gap:18px; }
+  .donut { width:150px; height:150px; border-radius:50%; position:relative;
+           background:conic-gradient(var(--cyan) 0 var(--p1), var(--violet) var(--p1) 100%); }
+  .donut::after { content:""; position:absolute; inset:22px; border-radius:50%; background:var(--panel); }
+  .donut-center { position:absolute; inset:0; display:flex; flex-direction:column; align-items:center;
+                  justify-content:center; z-index:2; }
+  .donut-center b { font-size:20px; } .donut-center span { font-size:10px; color:var(--muted); }
+  .legend { font-size:11.5px; display:flex; flex-direction:column; gap:8px; }
+  .legend i { width:9px; height:9px; border-radius:50%; display:inline-block; margin-right:6px; }
+  .legend b { margin-left:6px; color:#fff; }
+  table { width:100%; border-collapse:collapse; font-size:11.5px; }
+  th { text-align:left; color:var(--muted); font-size:9.5px; text-transform:uppercase;
+       letter-spacing:.06em; padding:7px 6px; border-bottom:1px solid var(--line); }
+  td { padding:7px 6px; border-bottom:1px solid #f1f3f9; }
+  .num { text-align:right; font-variant-numeric:tabular-nums; }
+  .pill { font-size:9.5px; padding:2px 7px; border-radius:99px; background:#eef0f6; color:#4b5563; }
+  .pill.gs { background:#0b2a46; color:#38bdf8; }
+  .pill.manual { background:#231a3f; color:#a78bfa; }
+  #map { height:360px; border-radius:10px; border:1px solid var(--line); }
+  #map .leaflet-tile-pane {
+    filter: invert(1) hue-rotate(180deg) brightness(.92) contrast(.92) saturate(.65);
+  }
+  .map-legend { display:flex; gap:16px; font-size:11px; color:var(--muted); margin-top:8px; }
+  .map-legend i { width:10px; height:10px; border-radius:50%; display:inline-block; margin-right:5px; }
+  .scroll { max-height:280px; overflow:auto; }
+  .empty { padding:18px; text-align:center; color:var(--muted); font-size:12px; }
+  @media(max-width:1100px){ .kpi-row{grid-template-columns:1fr 1fr} .grid,.grid3{grid-template-columns:1fr} }
+</style>
+  <link rel="stylesheet" href="/theme.css?v=1" />
+</head>
+<body>
+<header>
+  <span class="logo"><img src="/img/jaenal.jpg" alt="JAENAL" style="height:30px;width:auto;display:block"></span>
+  <div>
+    <h1>POSM LAUNCH MONITOR · C01</h1>
+    <div class="sub" id="sub">Memuat data instalasi…</div>
+  </div>
+  <div class="spacer"></div>
+  <span id="upStatus" style="font-size:11px;color:#6b7280"></span>
+  <button id="btnUploadPosm" data-admin-only>⟳ Update Excel</button>
+  <input type="file" id="filePosm" accept=".xlsx,.xlsm" hidden />
+  <a href="/dashboard">Dashboard</a>
+  <a href="/budget">Budget</a>
+  <a href="/admin">Panel Admin</a>
+  <a href="/gudang">Gudang</a>
+  <span id="userBadge" style="margin-left:6px"></span>
+</header>
+
+<div class="wrap">
+  <div class="kpi-row">
+    <div class="kpi"><span>Target toko</span><strong id="kTarget">—</strong><small>master target POSM</small></div>
+    <div class="kpi green"><span>Sudah terinstal</span><strong id="kInstal">—</strong><small id="kInstalSub">—</small></div>
+    <div class="kpi red"><span>Belum terinstal</span><strong id="kBelum">—</strong><small>sisa target</small></div>
+    <div class="kpi amber"><span>Achievement</span><strong id="kAch">—</strong><small>terpasang / target</small></div>
+    <div class="kpi violet"><span>Luar target</span><strong id="kLuar">—</strong><small>toko di luar master</small></div>
+    <div class="kpi"><span>Laporan diterima</span><strong id="kLaporan">—</strong><small id="kLaporanSub">—</small></div>
+  </div>
+
+  <div class="grid">
+    <div class="card">
+      <h2>Ranking pencapaian per ABM</h2>
+      <div id="bars"><div class="empty">Memuat…</div></div>
+    </div>
+    <div class="card">
+      <h2>Sumber laporan</h2>
+      <div class="donut-wrap">
+        <div class="donut" id="donut">
+          <div class="donut-center"><b id="dTotal">—</b><span>terpasang</span></div>
+        </div>
+        <div class="legend">
+          <div><i style="background:#38bdf8"></i>By GS System <b id="lGs">—</b></div>
+          <div><i style="background:#7c3aed"></i>Manual report <b id="lManual">—</b></div>
+        </div>
+      </div>
+      <h2 style="margin-top:18px">Sebaran per region</h2>
+      <div id="regionBars"><div class="empty">Memuat…</div></div>
+    </div>
+  </div>
+
+  <div class="grid">
+    <div class="card">
+      <h2>Denda per ABM <span style="color:#9aa1b1;font-weight:400">· Rp100.000 / toko belum terinstal</span></h2>
+      <div id="dendaAbm"><div class="empty">Memuat…</div></div>
+    </div>
+    <div class="card">
+      <h2>Denda per DM <span style="color:#9aa1b1;font-weight:400">· Rp50.000 / toko belum terinstal</span></h2>
+      <div class="scroll" style="max-height:300px">
+        <table>
+          <thead><tr><th>DM</th><th>ABM</th><th class="num">Belum</th><th class="num">Denda</th></tr></thead>
+          <tbody id="tbodyDm"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <div class="grid">
+    <div class="card">
+      <h2>Peta sebaran instalasi</h2>
+      <div id="map"></div>
+      <div class="map-legend">
+        <span><i style="background:#22c55e"></i>Sudah terinstal</span>
+        <span><i style="background:#ef4444"></i>Belum terinstal</span>
+      </div>
+    </div>
+    <div class="card">
+      <h2>Laporan di luar master target</h2>
+      <div class="scroll">
+        <table>
+          <thead><tr><th>Store</th><th>Sumber</th><th>ABM</th><th>Kota</th></tr></thead>
+          <tbody id="tbodyLuar"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>Rekap lengkap per ABM</h2>
+    <div class="scroll" style="max-height:360px">
+      <table>
+        <thead><tr><th>ABM</th><th class="num">Target</th><th class="num">Terpasang</th>
+          <th class="num">Laporan</th>
+          <th class="num">GS</th><th class="num">Manual</th><th class="num">Belum</th>
+          <th class="num">Ach</th><th class="num">Denda</th></tr></thead>
+        <tbody id="tbodyAbm"></tbody>
+      </table>
+    </div>
+    <p style="font-size:11px;color:#6b7280;margin-top:10px;line-height:1.6">
+      <b>Catatan angka:</b> <b>Terpasang</b> = toko unik yang ada di master target.
+      <b>Laporan</b> = jumlah baris laporan GS + manual (termasuk toko di luar target dan
+      laporan ganda). Rekap Excel biasanya menjumlahkan kolom GS + manual sehingga angkanya
+      lebih besar dari toko unik.
+    </p>
+  </div>
+</div>
+
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script>
+  const $ = (s) => document.querySelector(s);
+  const num = (n) => Number(n || 0).toLocaleString("id-ID");
+  const rp = (n) => "Rp " + Number(n || 0).toLocaleString("id-ID");
+
+  function warnaAch(ach, alpha = 1) {
+    const a = Math.max(0, Math.min(100, Number(ach) || 0));
+    let r, g, b;
+    if (a < 50) {
+      const t = a / 50;
+      r = 239 + (245 - 239) * t;
+      g = 68 + (158 - 68) * t;
+      b = 68 + (11 - 68) * t;
+    } else {
+      const t = (a - 50) / 50;
+      r = 245 + (34 - 245) * t;
+      g = 158 + (197 - 158) * t;
+      b = 11 + (94 - 11) * t;
+    }
+    return `rgba(${Math.round(r)},${Math.round(g)},${Math.round(b)},${alpha})`;
+  }
+
+  function warnaDenda(nilai, maks) {
+    const rasio = maks > 0 ? Math.min(1, Math.max(0, nilai / maks)) : 0;
+    // 0 = hijau (rendah), 1 = merah (tertinggi), lewat amber
+    let r, g, b;
+    if (rasio < 0.5) {
+      const t = rasio / 0.5;
+      r = 34 + (245 - 34) * t;
+      g = 197 + (158 - 197) * t;
+      b = 94 + (11 - 94) * t;
+    } else {
+      const t = (rasio - 0.5) / 0.5;
+      r = 245 + (239 - 245) * t;
+      g = 158 + (68 - 158) * t;
+      b = 11 + (68 - 11) * t;
+    }
+    return { solid: `rgb(${Math.round(r)},${Math.round(g)},${Math.round(b)})`, alpha: (x) => `rgba(${Math.round(r)},${Math.round(g)},${Math.round(b)},${x})` };
+  }
+
+  function barRow(nama, target, terpasang, ach) {
+    const w = Math.max(2, Math.min(100, ach));
+    const warna = warnaAch(ach);
+    return `<div class="bar-row">
+      <div class="nm" title="${nama}">${nama}</div>
+      <div class="bar-track"><div class="bar-fill"
+        style="width:${w}%;background:linear-gradient(90deg,${warnaAch(ach, 0.55)},${warna})"></div></div>
+      <div class="vl"><b style="color:${warna}">${ach}%</b> · ${num(terpasang)}/${num(target)}</div>
+    </div>`;
+  }
+
+  (async () => {
+    const d = await (await fetch("/api/posm")).json();
+    if (!d.ok) { $("#sub").textContent = d.error; return; }
+    const r = d.ringkasan;
+
+    $("#kTarget").textContent = num(r.target);
+    $("#kInstal").textContent = num(r.terpasang);
+    $("#kInstalSub").textContent = `${r.ach}% dari target`;
+    $("#kBelum").textContent = num(r.belum);
+    $("#kAch").textContent = r.ach + "%";
+    $("#kAch").style.color = warnaAch(r.ach);
+    $("#kLuar").textContent = num(r.luar_target);
+    $("#kLaporan").textContent = num(r.laporan_total);
+    $("#kLaporanSub").textContent = `GS ${num(r.laporan_gs)} · manual ${num(r.laporan_manual)}`;
+    $("#sub").textContent = `${num(r.target)} target · ${num(r.terpasang)} terpasang · ${num(r.belum)} belum`;
+
+    const abm = (d.abm || []).slice(0, 12);
+    $("#bars").innerHTML = abm.map((a) => barRow(a.abm, a.target, a.terpasang, a.ach)).join("")
+      || '<div class="empty">Tidak ada data.</div>';
+
+    const total = r.terpasang || 1;
+    const p1 = Math.round((r.via_gs / total) * 100);
+    $("#donut").style.setProperty("--p1", p1 + "%");
+    $("#dTotal").textContent = num(r.terpasang);
+    $("#lGs").textContent = num(r.via_gs);
+    $("#lManual").textContent = num(r.via_manual);
+
+    $("#regionBars").innerHTML = (d.region || []).slice(0, 8).map((x) =>
+      barRow(x.region || "-", x.target, x.terpasang,
+        x.target ? Math.round((x.terpasang / x.target) * 1000) / 10 : 0)).join("");
+
+    const maxDendaAbm = Math.max(...(d.abm || []).map((a) => Number(a.denda_abm || 0)), 1);
+    $("#tbodyAbm").innerHTML = (d.abm || []).map((a) => `<tr>
+      <td>${a.abm}</td><td class="num">${num(a.target)}</td><td class="num">${num(a.terpasang)}</td>
+      <td class="num">${num(a.laporan != null ? a.laporan : 0)}</td>
+      <td class="num">${num(a.via_gs)}</td><td class="num">${num(a.via_manual)}</td>
+      <td class="num">${num(a.belum)}</td>
+      <td class="num"><b style="color:${warnaAch(a.ach)}">${a.ach}%</b></td>
+      <td class="num" style="color:${warnaDenda(Number(a.denda_abm || 0), maxDendaAbm).solid}">
+        ${rp(a.denda_abm)}</td></tr>`).join("")
+      || '<tr><td colspan="9" class="empty">Tidak ada data.</td></tr>';
+
+    // grafik denda per ABM (tertinggi merah, terendah hijau)
+    const abmDenda = [...(d.abm || [])].sort((a, b) => Number(b.denda_abm || 0) - Number(a.denda_abm || 0));
+    const maksDenda = Math.max(...abmDenda.map((a) => Number(a.denda_abm || 0)), 1);
+    $("#dendaAbm").innerHTML = abmDenda.length
+      ? abmDenda.slice(0, 10).map((a) => {
+          const v = Number(a.denda_abm || 0);
+          const w = Math.max(2, (v / maksDenda) * 100);
+          const c = warnaDenda(v, maksDenda);
+          return `<div class="bar-row">
+            <div class="nm" title="${a.abm}">${a.abm}</div>
+            <div class="bar-track"><div class="bar-fill"
+              style="width:${w}%;background:linear-gradient(90deg,${c.alpha(0.5)},${c.solid})"></div></div>
+            <div class="vl"><b style="color:${c.solid}">${rp(v)}</b></div>
+          </div>`;
+        }).join("")
+      : '<div class="empty">Tidak ada denda.</div>';
+
+    // tabel denda per DM
+    const dm = (d.per_dm || []).filter((x) => Number(x.denda_dm || 0) > 0).slice(0, 20);
+    const maksDm = Math.max(...dm.map((x) => Number(x.denda_dm || 0)), 1);
+    $("#tbodyDm").innerHTML = dm.length
+      ? dm.map((x) => `<tr>
+          <td>${x.dm}</td><td style="color:#6b7280">${x.abm}</td>
+          <td class="num">${num(x.belum)}</td>
+          <td class="num" style="color:${warnaDenda(Number(x.denda_dm || 0), maksDm).solid}">
+            ${rp(x.denda_dm)}</td></tr>`).join("")
+      : '<tr><td colspan="4" class="empty">Tidak ada denda.</td></tr>';
+
+    $("#tbodyLuar").innerHTML = (d.luar_target || []).map((x) => `<tr>
+      <td>${x.store_name || x.store_code}<br><span style="color:#9aa1b1;font-size:10px">${x.store_code}</span></td>
+      <td><span class="pill ${x.sumber === "GS" ? "gs" : "manual"}">${x.sumber}</span></td>
+      <td>${x.abm || "-"}</td><td>${x.city || x.province || "-"}</td></tr>`).join("")
+      || '<tr><td colspan="4" class="empty">Tidak ada.</td></tr>';
+
+    gambarPeta(d.titik || []);
+  })();
+
+  function gambarPeta(titik) {    if (typeof L === "undefined") { $("#map").innerHTML = '<div class="empty">Peta butuh internet.</div>'; return; }
+    const peta = L.map("map", { preferCanvas: true, scrollWheelZoom: false })
+      .setView([-6.4, 107], 7);
+    L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
+      maxZoom: 18, attribution: "© OpenStreetMap",
+    }).addTo(peta);
+
+    const grup = { terpasang: L.layerGroup(), belum: L.layerGroup() };
+    titik.forEach((t) => {
+      const hijau = t.status === "terpasang";
+      L.circleMarker([t.lat, t.lon], {
+        radius: 4, color: hijau ? "#22c55e" : "#ef4444",
+        fillColor: hijau ? "#22c55e" : "#ef4444", fillOpacity: .75, weight: 1,
+      }).bindPopup(`<b>${t.nama}</b><br>${t.kode}<br>${t.abm || "-"}<br>
+        Status: <b>${hijau ? "Terpasang" : "Belum"}</b>${t.sumber ? " · " + t.sumber : ""}`)
+        .addTo(grup[hijau ? "terpasang" : "belum"]);
+    });
+    grup.terpasang.addTo(peta);
+    grup.belum.addTo(peta);
+    L.control.layers(null, { "Terpasang": grup.terpasang, "Belum": grup.belum },
+      { collapsed: false, position: "topright" }).addTo(peta);
+  }
+  $("#btnUploadPosm").addEventListener("click", () => $("#filePosm").click());
+  $("#filePosm").addEventListener("change", async (e) => {
+    const f = e.target.files[0];
+    if (!f) return;
+    $("#upStatus").textContent = "Mengunggah & memproses…";
+    const data = await new Promise((res) => {
+      const r = new FileReader();
+      r.onload = () => res(r.result);
+      r.readAsDataURL(f);
+    });
+    try {
+      const d = await (await fetch("/api/posm/upload", {
+        method: "POST", headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ name: f.name, data }),
+      })).json();
+      if (!d.ok) { $("#upStatus").textContent = "Gagal: " + (d.error || "file tidak valid"); return; }
+      const r = d.ringkasan;
+      alert(`Update berhasil.\n\nTarget: ${num(r.target)}\nTerpasang: ${num(r.terpasang)} (${r.ach}%)\nBelum: ${num(r.belum)}\nLuar target: ${num(r.luar_target)}`);
+      location.reload();
+    } catch {
+      $("#upStatus").textContent = "Gagal mengunggah.";
+    }
+  });
+</script>
+<script src="/i18n-dict.js?v=7"></script>
+<script src="/i18n-add.js?v=1"></script>
+<script src="/i18n.js?v=7"></script>
+<script src="/auth-ui.js"></script>
+</body>
+</html>

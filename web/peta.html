@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Peta Sebaran Aset · Asisten Data</title>
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+<style>
+  :root { --y: #f4b400; --ink: #14161f; --muted: #6b7280; --line: #e6e8f0; }
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: "Inter", "Segoe UI", system-ui, sans-serif; background: #f5f6fa; }
+  header {
+    display: flex; align-items: center; gap: 12px; padding: 12px 18px; background: #14161f; color: #fff;
+  }
+  .logo { background: var(--y); color: #2b2200; font-weight: 800; padding: 3px 10px; border-radius: 7px; }
+  header h1 { font-size: 15px; margin: 0; font-weight: 650; }
+  header .sub { font-size: 11.5px; color: #9aa1b1; }
+  header .spacer { flex: 1; }
+  header select, header a {
+    font-family: inherit; font-size: 12px; border-radius: 8px; padding: 7px 10px;
+    border: 1px solid #2b3040; background: #1d2130; color: #dfe3ee; text-decoration: none; cursor: pointer;
+  }
+  #map { height: calc(100vh - 58px); width: 100%; }
+  .legend {
+    position: absolute; right: 14px; bottom: 22px; z-index: 500; background: #fff;
+    border: 1px solid var(--line); border-radius: 10px; padding: 10px 12px; font-size: 11.5px;
+    box-shadow: 0 8px 24px rgba(16,24,40,.12); line-height: 1.7;
+  }
+  .legend i { width: 10px; height: 10px; border-radius: 50%; display: inline-block; margin-right: 6px; }
+  .stats {
+    position: absolute; left: 14px; top: 72px; z-index: 500; background: rgba(255,255,255,.95);
+    border: 1px solid var(--line); border-radius: 10px; padding: 10px 12px; font-size: 11.5px;
+    box-shadow: 0 8px 24px rgba(16,24,40,.12); min-width: 190px;
+  }
+  .stats b { display: block; font-size: 19px; color: var(--ink); }
+  .stats span { color: var(--muted); }
+  .leaflet-popup-content { font-size: 12px; line-height: 1.55; }
+  .pop-name { font-weight: 700; font-size: 13px; }
+  .pop-code { color: var(--muted); font-family: ui-monospace, Consolas, monospace; font-size: 11px; }
+  .pop-row { display: flex; justify-content: space-between; gap: 12px; }
+  .pop-row span { color: var(--muted); }
+  .fallback { padding: 40px; text-align: center; color: var(--muted); font-size: 13px; }
+</style>
+  <link rel="stylesheet" href="/theme.css?v=1" />
+</head>
+<body>
+<header>
+  <span class="logo"><img src="/img/jaenal.jpg" alt="JAENAL" style="height:30px;width:auto;display:block"></span>
+  <div>
+    <h1>Peta Sebaran Aset</h1>
+    <div class="sub" id="sub">Memuat titik toko…</div>
+  </div>
+  <div class="spacer"></div>
+  <select id="fRegion"><option value="">Semua region</option></select>
+  <label style="font-size:11.5px;color:#9aa1b1;display:flex;align-items:center;gap:6px">
+    <input type="checkbox" id="fAset" checked /> hanya yang punya aset
+  </label>
+  <a href="/portal">Portal Area</a>
+  <a href="/dashboard">Dashboard</a>
+</header>
+
+<div class="stats" id="stats">
+  <b id="statToko">—</b><span>toko ditampilkan</span>
+  <div style="margin-top:6px"><b id="statAset">—</b><span>toko punya aset</span></div>
+</div>
+
+<div id="map"></div>
+<div class="legend">
+  <div><i style="background:#12a150"></i> Punya aset terpasang</div>
+  <div><i style="background:#9aa1b1"></i> Belum ada aset</div>
+  <div><i style="background:#f4b400"></i> Toko berpromotor</div>
+</div>
+
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script>
+  const mapEl = document.getElementById("map");
+  let peta = null, layer = null, semua = [];
+
+  async function muat() {
+    const res = await fetch("/api/peta");
+    const data = await res.json();
+    semua = data.titik || [];
+    isiFilter(semua);
+    render();
+  }
+
+  function isiFilter(titik) {
+    const select = document.getElementById("fRegion");
+    const regions = [...new Set(titik.map((t) => t.region).filter(Boolean))].sort();
+    regions.forEach((r) => {
+      const opt = document.createElement("option");
+      opt.value = r;
+      opt.textContent = r;
+      select.appendChild(opt);
+    });
+  }
+
+  function render() {
+    const region = document.getElementById("fRegion").value;
+    const hanyaAset = document.getElementById("fAset").checked;
+    const titik = semua.filter(
+      (t) => (!region || t.region === region) && (!hanyaAset || t.aset > 0)
+    );
+
+    if (!peta) {
+      peta = L.map("map", { preferCanvas: true }).setView([-2.5, 118], 5);
+      L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
+        maxZoom: 18,
+        attribution: "© OpenStreetMap",
+      }).addTo(peta);
+    }
+    if (layer) layer.remove();
+
+    layer = L.layerGroup();
+    titik.forEach((t) => {
+      const warna = t.promotor > 0 ? "#f4b400" : t.aset > 0 ? "#12a150" : "#9aa1b1";
+      const radius = Math.min(4 + Math.sqrt(t.aset || 0) * 1.2, 12);
+      const marker = L.circleMarker([t.lat, t.lon], {
+        radius, color: warna, weight: 1.2, fillColor: warna, fillOpacity: 0.65,
+      });
+      marker.bindPopup(`
+        <div class="pop-name">${t.nama}</div>
+        <div class="pop-code">${t.kode}</div>
+        <div class="pop-row"><span>Region</span><b>${t.region || "—"}</b></div>
+        <div class="pop-row"><span>Aset</span><b>${t.aset}</b></div>
+        <div class="pop-row"><span>Showcase</span><b>${t.showcase}</b></div>
+        <div class="pop-row"><span>Promotor</span><b>${t.promotor}</b></div>
+        <div class="pop-row"><span>Penjualan</span><b>Rp ${Math.round((t.nilai || 0) / 1e6).toLocaleString("id-ID")} jt</b></div>
+      `);
+      layer.addLayer(marker);
+    });
+    layer.addTo(peta);
+
+    document.getElementById("statToko").textContent = titik.length.toLocaleString("id-ID");
+    document.getElementById("statAset").textContent =
+      titik.filter((t) => t.aset > 0).length.toLocaleString("id-ID");
+    document.getElementById("sub").textContent =
+      `${titik.length.toLocaleString("id-ID")} titik · ${region || "semua region"}`;
+  }
+
+  document.getElementById("fRegion").addEventListener("change", render);
+  document.getElementById("fAset").addEventListener("change", render);
+
+  if (typeof L === "undefined") {
+    document.body.innerHTML =
+      '<div class="fallback">Peta memerlukan koneksi internet untuk memuat library peta.<br>Coba lagi setelah terhubung.</div>';
+  } else {
+    muat();
+  }
+</script>
+<script src="/i18n-dict.js?v=7"></script>
+<script src="/i18n-add.js?v=1"></script>
+<script src="/i18n.js?v=7"></script>
+</body>
+</html>

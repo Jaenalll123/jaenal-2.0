@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Kesiapan Kompetisi</title>
+<link rel="stylesheet" href="/theme.css?v=1" />
+<style>
+  :root { --bg:#f5f6fa; --card:#fff; --line:#e6e8f0; --ink:#14161f; --muted:#6b7280; --y:#f4b400; }
+  * { box-sizing:border-box; }
+  body { margin:0; background:var(--bg); color:var(--ink); font-family:"Inter","Segoe UI",system-ui,sans-serif; }
+  header { display:flex; align-items:center; gap:12px; padding:12px 20px; background:#14161f; color:#fff; flex-wrap:wrap; }
+  .logo { background:var(--y); color:#2b2200; font-weight:800; padding:3px 10px; border-radius:7px; }
+  header h1 { font-size:15px; margin:0; }
+  header .sub { font-size:11.5px; color:#9aa1b1; }
+  header .spacer { flex:1; }
+  header a { color:#dfe3ee; text-decoration:none; font-size:12px; border:1px solid #2b3040; padding:6px 10px; border-radius:8px; }
+  .wrap { max-width:1250px; margin:0 auto; padding:16px 18px 40px; }
+  .kpi-row { display:grid; grid-template-columns:repeat(4,1fr); gap:10px; margin-bottom:14px; }
+  .kpi { background:var(--card); border:1px solid var(--line); border-radius:12px; padding:12px 14px; }
+  .kpi span { font-size:10px; text-transform:uppercase; color:var(--muted); letter-spacing:.08em; }
+  .kpi strong { display:block; font-size:24px; margin-top:4px; }
+  .kpi small { font-size:10.5px; color:var(--muted); }
+  .card { background:var(--card); border:1px solid var(--line); border-radius:13px; padding:14px 16px; margin-bottom:14px; }
+  .card h2 { font-size:12px; text-transform:uppercase; letter-spacing:.07em; color:#4b5563; margin:0 0 10px; }
+  table { width:100%; border-collapse:collapse; font-size:11.5px; }
+  th { text-align:left; font-size:9.5px; text-transform:uppercase; color:#9aa1b1; padding:7px 6px; border-bottom:1px solid var(--line); white-space:nowrap; }
+  td { padding:6px; border-bottom:1px solid #f1f3f9; }
+  .num { text-align:right; }
+  input, select { font-family:inherit; font-size:11.5px; border:1px solid var(--line); border-radius:7px; padding:6px 8px; background:#fcfcfe; }
+  input.wide { width:100%; max-width:340px; }
+  input.sempit { width:90px; }
+  button { font-family:inherit; font-size:12.5px; font-weight:650; border:0; border-radius:8px; padding:9px 14px; background:var(--y); color:#332700; cursor:pointer; }
+  .pill { font-size:9.5px; padding:2px 7px; border-radius:999px; background:#eef2ff; color:#3730a3; }
+  .note { background:#fffdf5; border:1px solid #ffe9a8; border-radius:10px; padding:11px 14px; font-size:11.5px; color:#5c4a00; line-height:1.6; margin-top:10px; }
+  .hint { font-size:11px; color:#6b7280; margin-bottom:8px; }
+</style>
+</head>
+<body>
+<header>
+  <span class="logo"><img src="/img/jaenal.jpg" alt="JAENAL" style="height:30px;width:auto;display:block"></span>
+  <div><h1>KESIAPAN KOMPETISI</h1><div class="sub" id="sub">Replikasi · Dokumentasi · VPS</div></div>
+  <div class="spacer"></div>
+  <a href="/dashboard">Dashboard</a><a href="/evaluasi">Evaluasi AI</a><a href="/dampak">Dampak</a>
+  <span id="userBadge"></span>
+</header>
+
+<div class="wrap">
+  <div class="kpi-row">
+    <div class="kpi"><span>Skor total</span><strong id="kTotal">—</strong><small>rata-rata 3 area</small></div>
+    <div class="kpi"><span>Replikasi</span><strong id="kRep">—</strong><small>divisi memakai</small></div>
+    <div class="kpi"><span>Dokumentasi</span><strong id="kDok">—</strong><small>user &amp; admin guide</small></div>
+    <div class="kpi"><span>VPS / demo</span><strong id="kVps">—</strong><small>akses 24/7</small></div>
+  </div>
+
+  <div class="card">
+    <h2>1 · Replikasi divisi lain</h2>
+    <p class="hint">Isi bukti bahwa sistem bisa dipakai divisi/brand lain: waktu setup, modul, status.</p>
+    <table><thead><tr><th>Divisi</th><th>Modul</th><th class="num">Setup (jam)</th><th>Status</th><th>Catatan</th></tr></thead>
+      <tbody id="tbodyRep"></tbody></table>
+  </div>
+
+  <div class="card">
+    <h2>2 · Dokumentasi</h2>
+    <p class="hint">Tautkan dokumen (Google Drive/Notion) setelah selesai, lalu ubah status menjadi “ada”.</p>
+    <table><thead><tr><th>Item</th><th>Link</th><th>Status</th></tr></thead>
+      <tbody id="tbodyDok"></tbody></table>
+  </div>
+
+  <div class="card">
+    <h2>3 · Deployment VPS &amp; demo</h2>
+    <p class="hint">Centang setelah tersedia; dipakai saat final (28–30 Desember).</p>
+    <table><thead><tr><th>Item</th><th>Status</th><th>Nilai (domain/IP/catatan)</th></tr></thead>
+      <tbody id="tbodyVps"></tbody></table>
+  </div>
+
+  <button id="btnSimpan">Simpan perubahan</button>
+  <span id="hint" style="font-size:11px;color:#9aa1b1;margin-left:8px"></span>
+
+  <div class="note">
+    <b>Kenapa halaman ini penting?</b> Kriteria “影响力与可推广性 (20%)” dan “方案完整性 (10%)” menilai
+    bukti replikasi, dokumentasi, dan kesiapan demo — bukan hanya fitur. Halaman ini menjadi checklist
+    sekaligus bukti yang bisa ditunjukkan ke juri.
+  </div>
+</div>
+
+<script>
+  const $ = (s) => document.querySelector(s);
+  const num = (n) => Number(n || 0).toLocaleString("id-ID");
+  const esc = (s) => String(s ?? "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+  const STATUS = ["belum", "rencana", "proses", "ada", "selesai", "aktif"];
+  let data = null;
+
+  function opsi(sel) {
+    return STATUS.map((v) => `<option value="${v}" ${v === sel ? "selected" : ""}>${v}</option>`).join("");
+  }
+
+  async function muat() {
+    data = await (await fetch("/api/kesiapan")).json();
+    const r = data.ringkasan || {};
+    $("#kTotal").textContent = (r.total ?? 0) + "%";
+    $("#kRep").textContent = (r.replikasi ?? 0) + "%";
+    $("#kDok").textContent = (r.dokumentasi ?? 0) + "%";
+    $("#kVps").textContent = (r.vps ?? 0) + "%";
+
+    $("#tbodyRep").innerHTML = data.replikasi.map((x) => `<tr>
+      <td><input class="wide" data-rep="${x.id}" data-kol="divisi" value="${esc(x.divisi)}" /></td>
+      <td><input class="wide" data-rep="${x.id}" data-kol="modul" value="${esc(x.modul)}" /></td>
+      <td class="num"><input class="sempit" type="number" min="0" step="0.5" data-rep="${x.id}" data-kol="waktu_setup_jam" value="${x.waktu_setup_jam ?? ""}" /></td>
+      <td><select data-rep="${x.id}" data-kol="status">${opsi(x.status)}</select></td>
+      <td><input class="wide" data-rep="${x.id}" data-kol="catatan" value="${esc(x.catatan)}" /></td>
+    </tr>`).join("");
+
+    $("#tbodyDok").innerHTML = data.dokumentasi.map((x) => `<tr>
+      <td>${esc(x.item)}</td>
+      <td><input class="wide" data-dok="${x.id}" data-kol="link" value="${esc(x.link)}" placeholder="https://…" /></td>
+      <td><select data-dok="${x.id}" data-kol="status">${opsi(x.status)}</select></td>
+    </tr>`).join("");
+
+    $("#tbodyVps").innerHTML = data.vps.map((x) => `<tr>
+      <td>${esc(x.item)}</td>
+      <td><select data-vps="${x.id}" data-kol="status">${opsi(x.status)}</select></td>
+      <td><input class="wide" data-vps="${x.id}" data-kol="nilai" value="${esc(x.nilai)}" placeholder="domain / IP / catatan" /></td>
+    </tr>`).join("");
+  }
+
+  function kumpul(attr, kolom) {
+    const map = {};
+    document.querySelectorAll(`[data-${attr}]`).forEach((el) => {
+      const id = Number(el.dataset[attr]);
+      map[id] = map[id] || { id };
+      map[id][el.dataset.kol] = el.value === "" ? null : el.value;
+    });
+    return Object.values(map);
+  }
+
+  $("#btnSimpan").addEventListener("click", async () => {
+    const payload = {
+      replikasi: kumpul("rep"),
+      dokumentasi: kumpul("dok"),
+      vps: kumpul("vps"),
+    };
+    payload.replikasi.forEach((r) => { if (r.waktu_setup_jam) r.waktu_setup_jam = Number(r.waktu_setup_jam); });
+    const d = await (await fetch("/api/kesiapan/simpan", {
+      method: "POST", headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(payload),
+    })).json();
+    $("#hint").textContent = d.ok ? "Tersimpan." : "Gagal menyimpan.";
+    muat();
+  });
+
+  muat();
+</script>
+<script src="/i18n-dict.js?v=7"></script>
+<script src="/i18n-add.js?v=1"></script>
+<script src="/i18n.js?v=7"></script>
+<script src="/auth-ui.js"></script>
+</body>
+</html>

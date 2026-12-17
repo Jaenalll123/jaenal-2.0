@@ -1,0 +1,234 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Rangkuman KV · Asisten Data</title>
+<style>
+  :root { --bg:#f5f6fa; --card:#fff; --line:#e6e8f0; --ink:#14161f; --muted:#6b7280; --y:#f4b400; }
+  * { box-sizing: border-box; }
+  body { margin:0; font-family:"Inter","Segoe UI",system-ui,sans-serif; background:var(--bg); color:var(--ink); }
+  header { display:flex; align-items:center; gap:12px; padding:13px 20px; background:#14161f; color:#fff; }
+  .logo { background:var(--y); color:#2b2200; font-weight:800; padding:3px 10px; border-radius:7px; }
+  header h1 { font-size:15px; margin:0; font-weight:650; }
+  header .sub { font-size:11.5px; color:#9aa1b1; }
+  header .spacer { flex:1; }
+  header a { color:#dfe3ee; text-decoration:none; font-size:12px; border:1px solid #2b3040; padding:6px 10px; border-radius:8px; }
+  .wrap { max-width:1180px; margin:0 auto; padding:18px 18px 50px; }
+  .kpi { display:grid; grid-template-columns:repeat(4,1fr); gap:12px; margin-bottom:14px; }
+  .k { background:var(--card); border:1px solid var(--line); border-radius:13px; padding:14px 16px; }
+  .k span { font-size:10.5px; color:var(--muted); text-transform:uppercase; letter-spacing:.05em; }
+  .k strong { display:block; font-size:22px; letter-spacing:-.6px; margin-top:3px; }
+  .k small { font-size:11px; color:var(--muted); }
+  .filters { display:flex; gap:8px; flex-wrap:wrap; background:var(--card); border:1px solid var(--line);
+             border-radius:13px; padding:11px; margin-bottom:12px; }
+  select, input { font-family:inherit; font-size:12.5px; border:1px solid var(--line); border-radius:8px;
+                  padding:8px 10px; background:#fcfcfe; color:var(--ink); }
+  input[type=search] { flex:1; min-width:190px; }
+  button { font-family:inherit; font-size:12.5px; font-weight:650; border:0; border-radius:8px;
+           padding:8px 14px; background:var(--y); color:#332700; cursor:pointer; }
+  .grid { display:grid; grid-template-columns:1.15fr .85fr; gap:12px; }
+  .card { background:var(--card); border:1px solid var(--line); border-radius:13px; padding:14px 16px; }
+  .card h2 { font-size:13px; margin:0 0 3px; }
+  .card .hint { font-size:11px; color:var(--muted); margin:0 0 10px; }
+  table { width:100%; border-collapse:collapse; font-size:12px; }
+  th { text-align:left; font-size:10px; color:#9aa1b1; text-transform:uppercase; letter-spacing:.04em;
+       padding:7px 6px; border-bottom:1px solid var(--line); white-space:nowrap; }
+  td { padding:7px 6px; border-bottom:1px solid #f1f3f9; white-space:nowrap; }
+  .num { text-align:right; font-variant-numeric:tabular-nums; }
+  .bar { height:4px; background:#f0f2f7; border-radius:99px; margin-top:3px; overflow:hidden; }
+  .bar i { display:block; height:100%; background:var(--y); border-radius:99px; }
+  .tag { font-size:10px; padding:2px 7px; border-radius:999px; background:#f1f3f9; color:#4b5563; }
+  .tag.pasif { background:#fdecec; color:#c0272d; }
+  .tag.aktif { background:#e8f8ef; color:#0f8a45; }
+  .muted { color:var(--muted); }
+  .detail-wrap { margin-top:12px; }
+  .empty { padding:26px; text-align:center; color:var(--muted); font-size:13px; }
+  @media (max-width:900px) { .kpi { grid-template-columns:1fr 1fr; } .grid { grid-template-columns:1fr; } }
+</style>
+  <link rel="stylesheet" href="/theme.css?v=1" />
+</head>
+<body>
+<header>
+  <span class="logo"><img src="/img/jaenal.jpg" alt="JAENAL" style="height:30px;width:auto;display:block"></span>
+  <div>
+    <h1>Rangkuman Visual KV</h1>
+    <div class="sub" id="sub">Memuat…</div>
+  </div>
+  <div class="spacer"></div>
+  <a href="/dashboard">Dashboard</a>
+  <a href="/gudang">Gudang</a>
+  <a href="/peta">Peta</a>
+  <a href="/portal">Portal Area</a>
+</header>
+
+<div class="wrap">
+  <div class="kpi">
+    <div class="k"><span>Titik visual</span><strong id="kBaris">—</strong><small>baris terdata</small></div>
+    <div class="k"><span>Unit</span><strong id="kUnit">—</strong><small>total qty</small></div>
+    <div class="k"><span>Luas</span><strong id="kLuas">—</strong><small>meter persegi</small></div>
+    <div class="k"><span>Estimasi biaya</span><strong id="kBiaya">—</strong><small>revisual</small></div>
+  </div>
+
+  <div class="filters">
+    <select id="fSeri"><option value="">Semua seri</option></select>
+    <select id="fKategori"><option value="">Semua kategori</option></select>
+    <select id="fRegion"><option value="">Semua region</option></select>
+    <select id="fStatus"><option value="">Semua status</option></select>
+    <input id="fCari" type="search" placeholder="Ketik store code / nama toko untuk detail…" />
+    <button id="btnCari">Cari</button>
+  </div>
+
+  <div class="grid" id="ringkasan">
+    <div class="card">
+      <h2>Per kategori visual</h2>
+      <p class="hint">Lightbox custom, lightbox standard, demo table, billboard, neonbox, dll.</p>
+      <table>
+        <thead><tr><th>Kategori</th><th class="num">Titik</th><th class="num">Unit</th><th class="num">m²</th><th class="num">Biaya</th></tr></thead>
+        <tbody id="tbodyKategori"><tr><td colspan="5" class="empty">Memuat…</td></tr></tbody>
+      </table>
+    </div>
+
+    <div class="card">
+      <h2>Per region</h2>
+      <p class="hint">Jumlah titik dan toko yang punya visual.</p>
+      <table>
+        <thead><tr><th>Region</th><th class="num">Toko</th><th class="num">Titik</th><th class="num">m²</th></tr></thead>
+        <tbody id="tbodyRegion"><tr><td colspan="4" class="empty">Memuat…</td></tr></tbody>
+      </table>
+    </div>
+  </div>
+
+  <div class="card" style="margin-bottom:12px">
+    <h2>Per seri visual</h2>
+    <p class="hint">Seri visual KV yang terpasang — untuk melihat mana yang sudah out of date
+      (mis. R15 vs R16/C100).</p>
+    <table>
+      <thead><tr><th>Seri</th><th class="num">Titik</th><th class="num">Unit</th>
+        <th class="num">m²</th><th class="num">Biaya</th></tr></thead>
+      <tbody id="tbodySeri"><tr><td colspan="5" class="empty">Memuat…</td></tr></tbody>
+    </table>
+  </div>
+
+  <div class="card detail-wrap" id="detailWrap" hidden>
+    <h2 id="detailTitle">Detail visual</h2>
+    <p class="hint">Ukuran dalam <strong>sentimeter (cm)</strong> sesuai data sumber.</p>
+    <table>
+      <thead><tr>
+        <th>Seri</th><th>Kategori</th><th>Status</th><th>Store Code</th><th>Toko</th>
+        <th class="num">P (cm)</th><th class="num">T (cm)</th><th class="num">Qty</th>
+        <th class="num">m²</th><th class="num">Biaya</th><th>RSM</th><th>ABM</th><th>DM</th>
+      </tr></thead>
+      <tbody id="tbodyDetail"></tbody>
+    </table>
+  </div>
+</div>
+
+<script>
+  const $ = (s) => document.querySelector(s);
+  const rp = (n) => "Rp " + Number(n || 0).toLocaleString("id-ID");
+  const num = (n) => Number(n || 0).toLocaleString("id-ID");
+
+  async function muat() {
+    const params = new URLSearchParams();
+    if ($("#fSeri").value) params.set("seri", $("#fSeri").value);
+    if ($("#fKategori").value) params.set("kategori", $("#fKategori").value);
+    if ($("#fRegion").value) params.set("region", $("#fRegion").value);
+    if ($("#fStatus").value) params.set("status", $("#fStatus").value);
+    const kata = $("#fCari").value.trim();
+    if (kata) params.set("q", kata);
+
+    const res = await fetch("/api/kv?" + params.toString());
+    const d = await res.json();
+    const r = d.ringkasan || {};
+
+    $("#kBaris").textContent = num(r.baris);
+    $("#kUnit").textContent = num(r.unit);
+    $("#kLuas").textContent = num(Math.round(r.m2 || 0)) + " m²";
+    $("#kBiaya").textContent = rp(r.biaya);
+    $("#sub").textContent = `${num(r.baris)} titik · ${num(r.unit)} unit · ${num(Math.round(r.m2 || 0))} m²`;
+
+    isiOpsi($("#fSeri"), d.opsi?.seri || [], "Semua seri");
+    isiOpsi($("#fKategori"), d.opsi?.kategori || [], "Semua kategori");
+    isiOpsi($("#fRegion"), d.opsi?.region || [], "Semua region");
+    isiOpsi($("#fStatus"), d.opsi?.status || [], "Semua status");
+
+    const maxTitik = Math.max(...(d.per_kategori || []).map((x) => x.titik), 1);
+    $("#tbodyKategori").innerHTML = (d.per_kategori || []).length
+      ? d.per_kategori.map((k) => `<tr>
+          <td>${k.kategori || "—"}<div class="bar"><i style="width:${(k.titik / maxTitik) * 100}%"></i></div></td>
+          <td class="num">${num(k.titik)}</td>
+          <td class="num">${num(k.unit)}</td>
+          <td class="num">${k.m2 ? num(k.m2) : "—"}</td>
+          <td class="num">${rp(k.biaya)}</td>
+        </tr>`).join("")
+      : '<tr><td colspan="5" class="empty">Tidak ada data.</td></tr>';
+
+    $("#tbodyRegion").innerHTML = (d.per_region || []).length
+      ? d.per_region.map((x) => `<tr>
+          <td>${x.region}</td>
+          <td class="num">${num(x.toko)}</td>
+          <td class="num">${num(x.titik)}</td>
+          <td class="num">${x.m2 ? num(x.m2) : "—"}</td>
+        </tr>`).join("")
+      : '<tr><td colspan="4" class="empty">Tidak ada data.</td></tr>';
+
+    const maxSeri = Math.max(...(d.per_seri || []).map((x) => x.titik), 1);
+    $("#tbodySeri").innerHTML = (d.per_seri || []).length
+      ? d.per_seri.map((x) => `<tr>
+          <td><b>${x.seri}</b><div class="bar"><i style="width:${(x.titik / maxSeri) * 100}%"></i></div></td>
+          <td class="num">${num(x.titik)}</td>
+          <td class="num">${num(x.unit)}</td>
+          <td class="num">${x.m2 ? num(x.m2) : "—"}</td>
+          <td class="num">${rp(x.biaya)}</td>
+        </tr>`).join("")
+      : '<tr><td colspan="5" class="empty">Tidak ada data.</td></tr>';
+
+    const detail = d.detail || [];
+    $("#detailWrap").hidden = !kata;
+    if (kata) {
+      $("#detailTitle").textContent = detail.length
+        ? `Detail visual · ${detail.length} baris`
+        : "Detail visual · tidak ditemukan";
+      $("#tbodyDetail").innerHTML = detail.length
+        ? detail.map((v) => `<tr>
+            <td><b>${v.seri || "—"}</b></td>
+            <td>${v.kategori || ""}</td>
+            <td><span class="tag ${v.status}">${v.status}</span></td>
+            <td style="font-family:ui-monospace,Consolas,monospace">${v.store_code}</td>
+            <td>${v.store_name || ""}</td>
+            <td class="num">${v.panjang_cm ?? "—"}</td>
+            <td class="num">${v.tinggi_cm ?? "—"}</td>
+            <td class="num">${num(v.qty)}</td>
+            <td class="num">${v.luas_m2 ? num(v.luas_m2) : "—"}</td>
+            <td class="num">${v.biaya ? rp(v.biaya) : "—"}</td>
+            <td class="muted">${v.rsm || "—"}</td>
+            <td class="muted">${v.abm || "—"}</td>
+            <td class="muted">${v.dm || "—"}</td>
+          </tr>`).join("")
+        : '<tr><td colspan="13" class="empty">Tidak ada visual untuk toko/kata kunci ini.</td></tr>';
+    }
+  }
+
+  function isiOpsi(select, values, label) {
+    if (select.options.length > 1) return;
+    values.forEach((v) => {
+      const opt = document.createElement("option");
+      opt.value = v;
+      opt.textContent = v;
+      select.appendChild(opt);
+    });
+  }
+
+  $("#btnCari").addEventListener("click", muat);
+  $("#fCari").addEventListener("keydown", (e) => { if (e.key === "Enter") muat(); });
+  ["fSeri", "fKategori", "fRegion", "fStatus"].forEach((id) =>
+    $("#" + id).addEventListener("change", muat));
+
+  muat();
+</script>
+<script src="/i18n-dict.js?v=7"></script>
+<script src="/i18n-add.js?v=1"></script>
+<script src="/i18n.js?v=7"></script>
+</body>
+</html>

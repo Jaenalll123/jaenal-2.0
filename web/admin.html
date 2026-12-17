@@ -1,0 +1,233 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Panel Admin · Pengajuan</title>
+<style>
+  :root { --bg:#f5f6fa; --card:#fff; --line:#e6e8f0; --ink:#14161f; --muted:#6b7280; --y:#f4b400; }
+  * { box-sizing:border-box; }
+  body { margin:0; font-family:"Inter","Segoe UI",system-ui,sans-serif; background:var(--bg); color:var(--ink); }
+  header { display:flex; align-items:center; gap:12px; padding:13px 20px; background:#14161f; color:#fff; }
+  .logo { background:var(--y); color:#2b2200; font-weight:800; padding:3px 10px; border-radius:7px; }
+  header h1 { font-size:15px; margin:0; font-weight:650; }
+  header .sub { font-size:11.5px; color:#9aa1b1; }
+  header .spacer { flex:1; }
+  header a { color:#dfe3ee; text-decoration:none; font-size:12px; border:1px solid #2b3040; padding:6px 10px; border-radius:8px; }
+  .wrap { max-width:1250px; margin:0 auto; padding:18px 18px 50px; }
+  .kpi { display:grid; grid-template-columns:repeat(5,1fr); gap:10px; margin-bottom:13px; }
+  .k { background:var(--card); border:1px solid var(--line); border-radius:12px; padding:12px 14px; }
+  .k span { font-size:10px; color:var(--muted); text-transform:uppercase; letter-spacing:.05em; }
+  .k strong { display:block; font-size:21px; margin-top:3px; }
+  .filters { display:flex; gap:8px; flex-wrap:wrap; background:var(--card); border:1px solid var(--line); border-radius:12px; padding:10px; margin-bottom:12px; }
+  select, input { font-family:inherit; font-size:12.5px; border:1px solid var(--line); border-radius:8px; padding:8px 10px; background:#fcfcfe; }
+  input[type=search] { flex:1; min-width:180px; }
+  button { font-family:inherit; font-size:12px; font-weight:650; border:0; border-radius:7px; padding:7px 11px; background:var(--y); color:#332700; cursor:pointer; }
+  button.ghost { background:#fff; border:1px solid var(--line); color:#374151; }
+  button.red { background:#fdecec; color:#c0272d; }
+  button.green { background:#e8f8ef; color:#0f8a45; }
+  .card { background:var(--card); border:1px solid var(--line); border-radius:13px; padding:14px 16px; }
+  table { width:100%; border-collapse:collapse; font-size:12px; }
+  th { text-align:left; font-size:10px; color:#9aa1b1; text-transform:uppercase; padding:8px 6px; border-bottom:1px solid var(--line); white-space:nowrap; }
+  td { padding:8px 6px; border-bottom:1px solid #f1f3f9; }
+  .num { text-align:right; font-variant-numeric:tabular-nums; }
+  .tag { font-size:10px; padding:2px 7px; border-radius:999px; background:#f1f3f9; color:#4b5563; white-space:nowrap; }
+  .tag.perlu_pembelian { background:#fdecec; color:#c0272d; }
+  .tag.baru { background:#fff6dd; color:#a67c00; }
+  .tag.disetujui { background:#e8f8ef; color:#0f8a45; }
+  .tag.disuplai { background:#e6f0ff; color:#1d4ed8; }
+  .tag.ditolak { background:#f1f3f9; color:#6b7280; }
+  .tag.dibeli { background:#efe7ff; color:#6d28d9; }
+  .skor { font-weight:700; }
+  .empty { padding:26px; text-align:center; color:var(--muted); font-size:13px; }
+  .muted { color:var(--muted); }
+  /* modal */
+  .backdrop { position:fixed; inset:0; background:rgba(15,18,28,.45); display:none; align-items:center; justify-content:center; padding:20px; z-index:50; }
+  .backdrop.show { display:flex; }
+  .modal { background:#fff; border-radius:14px; max-width:640px; width:100%; max-height:86vh; overflow:auto; padding:20px 22px; }
+  .modal h3 { margin:0 0 4px; font-size:16px; }
+  .modal .row { display:flex; justify-content:space-between; gap:14px; padding:5px 0; border-bottom:1px solid #f4f5fa; font-size:12.5px; }
+  .modal .row span { color:var(--muted); }
+  .modal .box { background:#fafbfe; border:1px solid var(--line); border-radius:10px; padding:10px 12px; font-size:12.5px; margin-top:10px; }
+  .modal .actions { display:flex; gap:8px; margin-top:14px; flex-wrap:wrap; }
+  @media(max-width:900px){ .kpi{grid-template-columns:1fr 1fr} }
+</style>
+  <link rel="stylesheet" href="/theme.css?v=1" />
+</head>
+<body>
+<header>
+  <span class="logo"><img src="/img/jaenal.jpg" alt="JAENAL" style="height:30px;width:auto;display:block"></span>
+  <div>
+    <h1>Panel Admin · Pengajuan Area</h1>
+    <div class="sub" id="sub">Memuat…</div>
+  </div>
+  <div class="spacer"></div>
+  <a href="/portal">Portal Area</a>
+  <a href="/gudang">Gudang</a>
+  <a href="/quotation">Quotation</a>
+  <a href="/rekap">Rekap Biaya</a>
+  <a href="/posm">POSM Launch</a>
+  <a href="/dashboard">Dashboard</a>
+  <span id="userBadge" style="margin-left:6px"></span>
+</header>
+
+<div class="wrap">
+  <div class="kpi">
+    <div class="k"><span>Total pengajuan</span><strong id="kTotal">—</strong></div>
+    <div class="k"><span>Perlu pembelian</span><strong id="kBeli" style="color:#c0272d">—</strong></div>
+    <div class="k"><span>Baru (bisa disuplai)</span><strong id="kBaru" style="color:#a67c00">—</strong></div>
+    <div class="k"><span>Disetujui / disuplai</span><strong id="kOk" style="color:#0f8a45">—</strong></div>
+    <div class="k"><span>Ditolak</span><strong id="kTolak" class="muted">—</strong></div>
+  </div>
+
+  <div class="filters">
+    <select id="fStatus">
+      <option value="">Semua status</option>
+      <option value="belum">Belum diproses</option>
+      <option value="perlu_pembelian">Perlu pembelian</option>
+      <option value="baru">Baru (bisa disuplai)</option>
+      <option value="disetujui">Disetujui / PO dibuat / Disuplai</option>
+      <option value="dibatalkan">Dibatalkan</option>
+      <option value="ditolak">Ditolak</option>
+    </select>
+    <input id="fCari" type="search" placeholder="Cari store code / nama toko…" />
+    <button id="btnCari">Terapkan</button>
+  </div>
+
+  <div class="card">
+    <table>
+      <thead><tr>
+        <th>#</th><th>Tanggal</th><th>Toko</th><th>Jenis</th><th>Kategori</th>
+        <th class="num">Qty</th><th class="num">Estimasi</th><th class="num">Skor</th>
+        <th>Stok</th><th>Gudang</th><th>Status</th><th>Aksi</th>
+      </tr></thead>
+      <tbody id="tbody"><tr><td colspan="12" class="empty">Memuat…</td></tr></tbody>
+    </table>
+  </div>
+</div>
+
+<div class="backdrop" id="backdrop">
+  <div class="modal" id="modal"></div>
+</div>
+
+<script src="/i18n-dict.js?v=7"></script>
+<script src="/i18n-add.js?v=1"></script>
+<script src="/i18n.js?v=7"></script>
+<script src="/auth-ui.js"></script>
+<script>
+  const $ = (s) => document.querySelector(s);
+  const rp = (n) => "Rp " + Number(n || 0).toLocaleString("id-ID");
+  let data = [];
+
+  async function muat() {
+    const p = new URLSearchParams();
+    if ($("#fStatus").value) p.set("status", $("#fStatus").value);
+    if ($("#fCari").value.trim()) p.set("q", $("#fCari").value.trim());
+    const d = await (await fetch("/api/pengajuan/list?" + p.toString())).json();
+    data = d.baris || [];
+    const h = d.hitung || {};
+    $("#kTotal").textContent = h.total ?? data.length;
+    $("#kBeli").textContent = h.perlu_pembelian ?? 0;
+    $("#kBaru").textContent = h.baru ?? 0;
+    $("#kOk").textContent = h.disetujui ?? 0;
+    $("#kTolak").textContent = h.ditolak ?? 0;
+    $("#sub").textContent = `${data.length} pengajuan ditampilkan`;
+
+    $("#tbody").innerHTML = data.length
+      ? data.map((r) => `<tr>
+          <td>${r.id}</td>
+          <td class="muted">${(r.tanggal || "").slice(0, 16).replace("T", " ")}</td>
+          <td><b>${r.store_name || "-"}</b><br><span class="muted">${r.store_code || ""}</span></td>
+          <td>${r.jenis === "maintenance" ? "Perbaikan" : "Investment"}</td>
+          <td>${r.kategori || "—"}</td>
+          <td class="num">${r.qty}</td>
+          <td class="num">${rp(r.estimasi_biaya)}</td>
+          <td class="num skor">${r.skor_prioritas ?? "—"}</td>
+          <td><span class="tag">${r.status_stok || "—"}</span></td>
+          <td class="muted">${r.gudang_saran || "—"}</td>
+          <td><span class="tag ${r.status}">${r.status}</span>
+            ${r.po_id ? `<br><a href="/po/${r.po_id}" target="_blank" rel="noopener"
+              style="font-size:11px">PO ${r.po_nomor || ""}</a>` : ""}</td>
+          <td><button class="ghost" data-id="${r.id}">Detail</button></td>
+        </tr>`).join("")
+      : '<tr><td colspan="12" class="empty">Belum ada pengajuan.</td></tr>';
+
+    document.querySelectorAll("#tbody button").forEach((b) =>
+      b.addEventListener("click", () => detail(Number(b.dataset.id))));
+  }
+
+  function detail(id) {
+    const r = data.find((x) => x.id === id);
+    if (!r) return;
+    const komponen = r.skor_prioritas !== null ? `
+      <div class="box">Skor prioritas <b>${r.skor_prioritas}</b> · stok ${r.status_stok || "-"}
+      ${r.stok_tersedia !== null ? `(${r.stok_tersedia} unit tersedia)` : ""}
+      ${r.gudang_saran ? `· gudang <b>${r.gudang_saran}</b> ${r.jarak_km ? `(${r.jarak_km} km)` : ""}` : ""}</div>` : "";
+    $("#modal").innerHTML = `
+      <h3>Pengajuan #${r.id} · ${r.store_name || "-"}</h3>
+      <div class="muted" style="font-size:12px">${r.store_code || "-"} · ${(r.tanggal || "").slice(0, 16).replace("T", " ")}</div>
+      <div class="row"><span>Jenis</span><b>${r.jenis === "maintenance" ? "Perbaikan" : "Investment"}</b></div>
+      <div class="row"><span>Kategori</span><b>${r.kategori || "—"}</b></div>
+      <div class="row"><span>Qty</span><b>${r.qty}</b></div>
+      <div class="row"><span>Estimasi</span><b>${rp(r.estimasi_biaya)}</b></div>
+      ${r.po_total ? `<div class="row"><span>Biaya real (PO)</span><b style="color:#0f8a45">${rp(r.po_total)}</b></div>
+        <div class="row"><span>Selisih vs estimasi</span><b>${(((r.po_total - r.estimasi_biaya) / (r.estimasi_biaya || 1)) * 100).toFixed(1)}%</b></div>` : ""}
+      <div class="row"><span>Dasar estimasi</span><b style="font-weight:400">${r.dasar_estimasi || "—"}</b></div>
+      <div class="row"><span>Pemohon</span><b>${r.pemohon || "—"}</b></div>
+      ${komponen}
+      <div class="box">${r.rekomendasi || "Tidak ada rekomendasi."}</div>
+      ${r.deskripsi ? `<div class="box"><b>Kebutuhan:</b> ${r.deskripsi}</div>` : ""}
+      ${r.link_maps ? `<div class="row"><span>Lokasi (maps)</span><a href="${r.link_maps}" target="_blank" rel="noopener">buka</a></div>` : ""}
+      <div class="actions">
+        ${!r.po_id && r.status === "perlu_pembelian"
+          ? `<button class="green" data-act="beli" data-id="${r.id}">Tandai sudah dibeli</button>` : ""}
+        ${!r.po_id && (r.status === "baru" || r.status === "perlu_pembelian")
+          ? `<button data-act="setuju" data-id="${r.id}">Setujui</button>
+             <button class="green" data-act="suplai" data-id="${r.id}">Suplai dari gudang</button>` : ""}
+        <a class="ghost" href="/quotation?pengajuan=${r.id}" target="_blank" rel="noopener"
+           style="text-decoration:none;padding:7px 11px;border:1px solid #e6e8f0;border-radius:7px;font-size:12px;color:#374151">
+           ${r.po_id ? "Edit Quotation" : "Quotation"}</a>
+        ${r.po_id ? `<a class="ghost" href="/po/${r.po_id}" target="_blank" rel="noopener"
+           style="text-decoration:none;padding:7px 11px;border:1px solid #e6e8f0;border-radius:7px;font-size:12px;color:#374151">Lihat PO</a>
+        <a class="ghost" href="/api/po/${r.po_id}/xlsx"
+           style="text-decoration:none;padding:7px 11px;border:1px solid #f4b400;border-radius:7px;font-size:12px;color:#332700;background:#fff7d6">Unduh PO (Excel)</a>
+        <button class="red" data-act="batal_po" data-id="${r.id}">Batalkan PO</button>` : ""}
+        ${!r.po_id && r.status !== "ditolak" && r.status !== "dibatalkan"
+          ? `<button class="red" data-act="tolak" data-id="${r.id}">Tolak</button>` : ""}
+        <button class="ghost" data-act="tutup">Tutup</button>
+      </div>`;
+    $("#backdrop").classList.add("show");
+    $("#modal").querySelectorAll("button[data-act]").forEach((b) =>
+      b.addEventListener("click", () => aksi(b.dataset.act, Number(b.dataset.id))));
+  }
+
+  async function aksi(act, id) {
+    if (act === "tutup") { $("#backdrop").classList.remove("show"); return; }
+    let alasan = "";
+    if (act === "tolak" || act === "batal_po") {
+      alasan = prompt(act === "tolak" ? "Alasan penolakan:" : "Alasan pembatalan PO:") || "";
+      if (!alasan) return;
+    }
+    const res = await fetch("/api/pengajuan/aksi", {
+      method: "POST", headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ id, aksi: act, alasan }),
+    });
+    const d = await res.json();
+    if (!d.ok) { alert(d.error || "Gagal"); return; }
+    $("#backdrop").classList.remove("show");
+    const info = d.suplai
+      ? `Disuplai ${d.suplai.qty} unit dari ${d.suplai.warehouse} (sisa ${d.suplai.sisa_stok}).`
+      : `Status: ${d.status}`;
+    alert(info);
+    muat();
+  }
+
+  $("#btnCari").addEventListener("click", muat);
+  $("#fStatus").addEventListener("change", muat);
+  $("#fCari").addEventListener("keydown", (e) => { if (e.key === "Enter") muat(); });
+  $("#backdrop").addEventListener("click", (e) => { if (e.target.id === "backdrop") $("#backdrop").classList.remove("show"); });
+
+  muat();
+</script>
+</body>
+</html>

@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Rekap Biaya PO · Asisten Data</title>
+<style>
+  :root { --bg:#f5f6fa; --card:#fff; --line:#e6e8f0; --ink:#14161f; --muted:#6b7280; --y:#f4b400; }
+  * { box-sizing:border-box; }
+  body { margin:0; font-family:"Inter","Segoe UI",system-ui,sans-serif; background:var(--bg); color:var(--ink); }
+  header { display:flex; align-items:center; gap:12px; padding:13px 20px; background:#14161f; color:#fff; }
+  .logo { background:var(--y); color:#2b2200; font-weight:800; padding:3px 10px; border-radius:7px; }
+  header h1 { font-size:15px; margin:0; font-weight:650; }
+  header .sub { font-size:11.5px; color:#9aa1b1; }
+  header .spacer { flex:1; }
+  header a { color:#dfe3ee; text-decoration:none; font-size:12px; border:1px solid #2b3040; padding:6px 10px; border-radius:8px; }
+  .wrap { max-width:1150px; margin:0 auto; padding:18px 18px 50px; }
+  .kpi { display:grid; grid-template-columns:repeat(4,1fr); gap:12px; margin-bottom:13px; }
+  .k { background:var(--card); border:1px solid var(--line); border-radius:12px; padding:13px 15px; }
+  .k span { font-size:10.5px; color:var(--muted); text-transform:uppercase; letter-spacing:.05em; }
+  .k strong { display:block; font-size:21px; margin-top:3px; letter-spacing:-.4px; }
+  .card { background:var(--card); border:1px solid var(--line); border-radius:13px; padding:14px 16px; margin-bottom:13px; }
+  .card h2 { font-size:13px; margin:0 0 8px; }
+  .filters { display:flex; gap:8px; align-items:center; margin-bottom:12px; flex-wrap:wrap; }
+  select, button { font-family:inherit; font-size:12.5px; border-radius:8px; padding:8px 12px; border:1px solid var(--line); background:#fff; }
+  button { background:var(--y); border-color:var(--y); color:#332700; font-weight:650; cursor:pointer; }
+  table { width:100%; border-collapse:collapse; font-size:12px; }
+  th { text-align:left; font-size:10px; color:#9aa1b1; text-transform:uppercase; padding:7px 6px; border-bottom:1px solid var(--line); }
+  td { padding:7px 6px; border-bottom:1px solid #f1f3f9; }
+  .num { text-align:right; font-variant-numeric:tabular-nums; }
+  .bar { height:6px; background:#f0f2f7; border-radius:99px; overflow:hidden; margin-top:4px; }
+  .bar i { display:block; height:100%; background:var(--y); }
+  .grid2 { display:grid; grid-template-columns:1fr 1fr; gap:12px; }
+  .empty { padding:22px; text-align:center; color:var(--muted); font-size:12.5px; }
+  @media(max-width:900px){ .kpi{grid-template-columns:1fr 1fr} .grid2{grid-template-columns:1fr} }
+</style>
+  <link rel="stylesheet" href="/theme.css?v=1" />
+</head>
+<body>
+<header>
+  <span class="logo"><img src="/img/jaenal.jpg" alt="JAENAL" style="height:30px;width:auto;display:block"></span>
+  <div>
+    <h1>Rekap Biaya PO</h1>
+    <div class="sub" id="sub">Memuat…</div>
+  </div>
+  <div class="spacer"></div>
+  <a href="/admin">Panel Admin</a>
+  <a href="/quotation">Quotation</a>
+  <a href="/dashboard">Dashboard</a>
+</header>
+
+<div class="wrap">
+  <div class="filters">
+    <select id="fPeriode">
+      <option value="hari">Per hari</option>
+      <option value="minggu">Per minggu</option>
+      <option value="bulan" selected>Per bulan</option>
+    </select>
+    <button id="btnTerapkan">Terapkan</button>
+    <button id="btnCsv" style="background:#fff;border-color:var(--line);color:#374151">Unduh CSV</button>
+  </div>
+
+  <div class="kpi">
+    <div class="k"><span>Total biaya PO</span><strong id="kTotal">—</strong></div>
+    <div class="k"><span>Jumlah PO</span><strong id="kJumlah">—</strong></div>
+    <div class="k"><span>Rata-rata per PO</span><strong id="kRata">—</strong></div>
+    <div class="k"><span>PO dibatalkan</span><strong id="kBatal">—</strong></div>
+  </div>
+
+  <div class="card">
+    <h2>Biaya per periode</h2>
+    <table>
+      <thead><tr><th>Periode</th><th class="num">Jumlah PO</th><th class="num">Total</th><th style="width:34%">Proporsi</th></tr></thead>
+      <tbody id="tbodySeri"><tr><td colspan="4" class="empty">Memuat…</td></tr></tbody>
+    </table>
+  </div>
+
+  <div class="grid2">
+    <div class="card">
+      <h2>Per kategori</h2>
+      <table>
+        <thead><tr><th>Kategori</th><th class="num">PO</th><th class="num">Total</th></tr></thead>
+        <tbody id="tbodyKategori"></tbody>
+      </table>
+    </div>
+    <div class="card">
+      <h2>Per vendor</h2>
+      <table>
+        <thead><tr><th>Vendor</th><th class="num">PO</th><th class="num">Total</th></tr></thead>
+        <tbody id="tbodyVendor"></tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<script>
+  const $ = (s) => document.querySelector(s);
+  const rp = (n) => "Rp " + Number(n || 0).toLocaleString("id-ID");
+  let data = null;
+
+  async function muat() {
+    const periode = $("#fPeriode").value;
+    data = await (await fetch("/api/rekap?periode=" + periode)).json();
+    const r = data.ringkasan || {};
+    $("#kTotal").textContent = rp(r.total);
+    $("#kJumlah").textContent = r.jumlah_po ?? 0;
+    $("#kRata").textContent = rp(r.rata_rata);
+    $("#kBatal").textContent = r.jumlah_dibatalkan ?? 0;
+    $("#sub").textContent = `Periode: ${periode} · ${r.jumlah_po ?? 0} PO aktif`;
+
+    const max = Math.max(...(data.seri || []).map((x) => x.total), 1);
+    $("#tbodySeri").innerHTML = (data.seri || []).length
+      ? data.seri.map((x) => `<tr>
+          <td>${x.periode}</td><td class="num">${x.jumlah}</td><td class="num">${rp(x.total)}</td>
+          <td><div class="bar"><i style="width:${(x.total / max) * 100}%"></i></div></td></tr>`).join("")
+      : '<tr><td colspan="4" class="empty">Belum ada PO.</td></tr>';
+
+    $("#tbodyKategori").innerHTML = (data.kategori || []).length
+      ? data.kategori.map((x) => `<tr><td>${x.kategori}</td><td class="num">${x.jumlah}</td>
+          <td class="num">${rp(x.total)}</td></tr>`).join("")
+      : '<tr><td colspan="3" class="empty">—</td></tr>';
+
+    $("#tbodyVendor").innerHTML = (data.vendor || []).length
+      ? data.vendor.map((x) => `<tr><td>${x.vendor}</td><td class="num">${x.jumlah}</td>
+          <td class="num">${rp(x.total)}</td></tr>`).join("")
+      : '<tr><td colspan="3" class="empty">—</td></tr>';
+  }
+
+  $("#btnTerapkan").addEventListener("click", muat);
+  $("#fPeriode").addEventListener("change", muat);
+
+  $("#btnCsv").addEventListener("click", () => {
+    if (!data) return;
+    const baris = [["periode", "jumlah_po", "total"]]
+      .concat((data.seri || []).map((x) => [x.periode, x.jumlah, x.total]));
+    const csv = "\ufeff" + baris.map((b) => b.join(",")).join("\n");
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(new Blob([csv], { type: "text/csv;charset=utf-8" }));
+    a.download = "rekap_po.csv";
+    a.click();
+  });
+
+  muat();
+</script>
+<script src="/i18n-dict.js?v=7"></script>
+<script src="/i18n-add.js?v=1"></script>
+<script src="/i18n.js?v=7"></script>
+</body>
+</html>

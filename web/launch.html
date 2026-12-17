@@ -1,0 +1,468 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Target Toko Launch · POSM</title>
+<link rel="stylesheet" href="/theme.css?v=1" />
+<style>
+  :root { --bg:#f5f6fa; --card:#fff; --line:#e6e8f0; --ink:#14161f; --muted:#6b7280; --y:#f4b400; }
+  * { box-sizing:border-box; }
+  body { margin:0; background:var(--bg); color:var(--ink); font-family:"Inter","Segoe UI",system-ui,sans-serif; }
+  header { display:flex; align-items:center; gap:12px; padding:12px 20px; background:#14161f; color:#fff; flex-wrap:wrap; }
+  .logo { background:var(--y); color:#2b2200; font-weight:800; padding:3px 10px; border-radius:7px; }
+  header h1 { font-size:15px; margin:0; letter-spacing:.3px; }
+  header .sub { font-size:11.5px; color:#9aa1b1; }
+  header .spacer { flex:1; }
+  header a { color:#dfe3ee; text-decoration:none; font-size:12px; border:1px solid #2b3040; padding:6px 10px; border-radius:8px; }
+  .wrap { max-width:1300px; margin:0 auto; padding:16px 18px 40px; }
+  .upload-grid { display:grid; grid-template-columns:repeat(3,1fr); gap:10px; margin-bottom:14px; }
+  .up { background:var(--card); border:1px solid var(--line); border-radius:12px; padding:12px 14px; }
+  .up h3 { font-size:11.5px; margin:0 0 4px; color:#4b5563; text-transform:uppercase; letter-spacing:.05em; }
+  .up .status { font-size:11px; color:var(--muted); min-height:28px; }
+  .up button { width:100%; margin-top:6px; }
+  .filters { display:flex; gap:8px; flex-wrap:wrap; background:var(--card); border:1px solid var(--line);
+             border-radius:12px; padding:11px; margin-bottom:14px; align-items:center; }
+  select, input { font-family:inherit; font-size:12.5px; border:1px solid var(--line); border-radius:8px; padding:8px 10px; background:#fcfcfe; }
+  label.chk { font-size:12px; display:flex; align-items:center; gap:6px; color:#374151; }
+  .ms { position:relative; }
+  .ms-btn { min-width:175px; text-align:left; background:#fcfcfe; color:#14161f;
+            border:1px solid var(--line); font-weight:500; }
+  .ms-panel { display:none; position:absolute; z-index:30; top:38px; left:0; width:270px;
+              max-height:330px; overflow:auto; background:#fff; border:1px solid var(--line);
+              border-radius:10px; box-shadow:0 10px 28px rgba(16,24,40,.14); padding:8px; }
+  .ms-panel.show { display:block; }
+  .ms-panel input[type=search] { width:100%; margin-bottom:6px; }
+  .ms-list label, .ms-all { display:flex; gap:7px; align-items:center; font-size:12px;
+                            padding:4px 2px; cursor:pointer; color:#374151; }
+  .ms-all { border-bottom:1px solid var(--line); margin-bottom:4px; }
+  button { font-family:inherit; font-size:12.5px; font-weight:650; border:0; border-radius:8px; padding:9px 14px;
+           background:var(--y); color:#332700; cursor:pointer; }
+  button.ghost { background:#fff; color:#374151; border:1px solid var(--line); font-weight:600; }
+  .kpi-row { display:grid; grid-template-columns:repeat(5,1fr); gap:10px; margin-bottom:14px; }
+  .kpi { background:var(--card); border:1px solid var(--line); border-radius:12px; padding:12px 14px; position:relative; overflow:hidden; }
+  .kpi::after { content:""; position:absolute; left:0; top:0; bottom:0; width:3px; background:#2563eb; }
+  .kpi.green::after{background:#16a34a} .kpi.amber::after{background:#d97706}
+  .kpi.red::after{background:#dc2626} .kpi.violet::after{background:#7c3aed}
+  .kpi span { font-size:10px; text-transform:uppercase; letter-spacing:.08em; color:var(--muted); }
+  .kpi strong { display:block; font-size:21px; margin-top:4px; white-space:nowrap; }
+  .kpi small { font-size:10.5px; color:var(--muted); }
+  .card { background:var(--card); border:1px solid var(--line); border-radius:13px; padding:14px 16px; }
+  .card h2 { font-size:12px; text-transform:uppercase; letter-spacing:.07em; color:#4b5563; margin:0 0 10px; }
+  table { width:100%; border-collapse:collapse; font-size:11.5px; }
+  th { text-align:left; font-size:9.5px; text-transform:uppercase; color:#9aa1b1; padding:7px 6px;
+       border-bottom:1px solid var(--line); white-space:nowrap; }
+  td { padding:7px 6px; border-bottom:1px solid #f1f3f9; white-space:nowrap; }
+  .num { text-align:right; font-variant-numeric:tabular-nums; }
+  .scroll { max-height:480px; overflow:auto; }
+  .empty { padding:20px; text-align:center; color:var(--muted); font-size:12.5px; }
+  .pill { font-size:9.5px; padding:2px 7px; border-radius:999px; background:#eef2ff; color:#3730a3; }
+  .pill.p { background:#e8f8ef; color:#0f8a45; }
+  @media(max-width:1050px){ .upload-grid{grid-template-columns:1fr} .kpi-row{grid-template-columns:1fr 1fr} }
+
+  .prog-card { background:#fff; border:1px solid #e6e9f0; border-radius:14px; padding:14px 18px;
+               margin:0 0 16px; box-shadow:0 1px 2px rgba(16,24,40,.04); }
+  .prog-head { display:flex; justify-content:space-between; font-size:12px; font-weight:600; color:#1f2937; margin-bottom:8px; }
+  .prog-track { height:10px; background:#eef1f7; border-radius:99px; overflow:hidden; }
+  .prog-fill { height:100%; width:0%; border-radius:99px; transition:width .18s linear;
+               background:linear-gradient(90deg,#f4b400,#ffd24a,#f4b400); background-size:200% 100%;
+               animation:progShine 1.4s linear infinite; }
+  .prog-fill.gagal { background:#ef4444; animation:none; }
+  @keyframes progShine { 0%{background-position:0 0} 100%{background-position:200% 0} }
+  .prog-foot { display:flex; justify-content:space-between; font-size:11px; color:#9aa1b1; margin-top:7px; }
+</style>
+</head>
+<body>
+<header>
+  <span class="logo"><img src="/img/jaenal.jpg" alt="JAENAL" style="height:30px;width:auto;display:block"></span>
+  <div>
+    <h1>TARGET TOKO · POSM NEW PRODUCT</h1>
+    <div class="sub" id="sub">Unggah 3 file lalu tentukan target toko</div>
+  </div>
+  <div class="spacer"></div>
+  <a href="/posm">POSM Monitor</a>
+  <a href="/budget">Budget</a>
+  <a href="/dashboard">Dashboard</a>
+  <span id="userBadge"></span>
+</header>
+
+<div id="progOverlay" style="display:none;position:fixed;top:74px;left:50%;transform:translateX(-50%);
+     z-index:9999;width:min(460px,92vw);background:#0f172a;color:#fff;border-radius:14px;
+     padding:14px 16px;box-shadow:0 18px 45px rgba(0,0,0,.35)">
+  <div style="display:flex;justify-content:space-between;font-size:12px;font-weight:600;margin-bottom:8px">
+    <span id="ovLabel">Memproses…</span><span id="ovPct">0%</span>
+  </div>
+  <div style="height:9px;background:#1e293b;border-radius:99px;overflow:hidden">
+    <div id="ovFill" style="height:100%;width:0%;border-radius:99px;transition:width .18s linear;
+         background:linear-gradient(90deg,#f4b400,#ffd24a,#f4b400);background-size:200% 100%"></div>
+  </div>
+  <div style="display:flex;justify-content:space-between;font-size:10.5px;color:#94a3b8;margin-top:7px">
+    <span id="ovTime">0,0 s</span><span id="ovHint">Jangan tutup halaman…</span>
+  </div>
+</div>
+
+<div class="wrap">
+  <div class="upload-grid">
+    <div class="up"><h3>1 · Master toko aktif</h3><div class="status" id="stToko">—</div>
+      <button data-jenis="toko" data-admin-only>Upload</button></div>
+    <div class="up"><h3>2 · Toko berpromotor</h3><div class="status" id="stProm">—</div>
+      <button data-jenis="promotor" data-admin-only>Upload</button></div>
+    <div class="up"><h3>3 · Penjualan 3–4 bulan</h3><div class="status" id="stJual">—</div>
+      <button data-jenis="penjualan" data-admin-only>Upload</button></div>
+  </div>
+
+  <div class="filters">
+    <select id="fSeri"><option value="">Semua seri</option></select>
+    <div class="ms" id="msSpu">
+      <button type="button" class="ms-btn" id="msBtn">Semua SPU</button>
+      <div class="ms-panel" id="msPanel">
+        <input type="search" id="msCari" placeholder="Cari SPU…" />
+        <label class="ms-all"><input type="checkbox" id="msAll" checked /> Semua SPU</label>
+        <div class="ms-list" id="msList"></div>
+      </div>
+    </div>
+    <select id="fBulan">
+      <option value="3">3 bulan terakhir</option>
+      <option value="4">4 bulan terakhir</option>
+    </select>
+    <input id="fMin" type="number" min="0" step="1000000" placeholder="Min. penjualan (Rp)" style="width:180px" />
+    <label class="chk"><input type="checkbox" id="fProm" /> Promotor saja</label>
+    <select id="fJenis">
+      <option value="semua">Semua toko</option>
+      <option value="promotor">Hanya promotor</option>
+      <option value="non">Hanya non-promotor</option>
+    </select>
+    <input id="fBatas" type="number" min="0" placeholder="Batas toko" style="width:130px" />
+    <button id="btnHitung">Hitung target</button>
+    <button id="btnExport" class="ghost">⬇ Export Excel</button>
+    <span id="hint" style="font-size:11px;color:#9aa1b1"></span>
+  </div>
+
+  <div id="progCard" class="prog-card" style="display:none">
+    <div class="prog-head"><span id="progLabel">Menghitung target…</span><span id="progPct">0%</span></div>
+    <div class="prog-track"><div id="progFill" class="prog-fill"></div></div>
+    <div class="prog-foot"><span id="progTime">0,0 s</span><span id="progHint">Semakin banyak data, semakin lama — jangan tutup halaman.</span></div>
+  </div>
+
+  <div class="kpi-row">
+    <div class="kpi"><span>Kandidat toko</span><strong id="kKandidat">—</strong><small>lolos filter</small></div>
+    <div class="kpi green"><span>Target terpilih</span><strong id="kTarget">—</strong><small id="kTargetSub">—</small></div>
+    <div class="kpi"><span>Promotor</span><strong id="kProm">—</strong><small>prioritas 1</small></div>
+    <div class="kpi amber"><span>Non-promotor</span><strong id="kNon">—</strong><small>prioritas 2</small></div>
+    <div class="kpi violet"><span>Nilai penjualan</span><strong id="kNilai">—</strong><small id="kNilaiSub">—</small></div>
+  </div>
+
+  <div class="card">
+    <h2>Daftar toko target <span style="font-weight:400;color:#9aa1b1">(promotor dulu, lalu penjualan tertinggi)</span></h2>
+    <div class="scroll">
+      <table>
+        <thead><tr><th>#</th><th>Store Code</th><th>Nama Toko</th><th>Kanal</th><th>Region</th>
+          <th class="num">Penjualan</th><th class="num">Unit</th><th>Promotor</th></tr></thead>
+        <tbody id="tbodyTarget"><tr><td colspan="8" class="empty">Belum dihitung.</td></tr></tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<input type="file" id="fileInput" accept=".xlsx,.xlsm" hidden />
+
+<script>
+  const $ = (s) => document.querySelector(s);
+  const num = (n) => Number(n || 0).toLocaleString("id-ID");
+  const rp = (n) => "Rp " + Number(n || 0).toLocaleString("id-ID");
+  var PROG = { raf: 0, t0: 0, val: 0, target: 0, aktif: false };
+  let jenisAktif = null;
+  let spuMap = {};
+
+  async function meta() {
+    const m = await (await fetch("/api/launch/meta")).json();
+    $("#stToko").textContent = m.toko ? `${num(m.toko)} toko · ${num(m.online)} online` : "belum diunggah";
+    $("#stProm").textContent = m.promotor ? `${num(m.promotor)} toko promotor` : "belum diunggah";
+    $("#stJual").textContent = m.penjualan ? `${num(m.penjualan)} baris penjualan` : "belum diunggah";
+    $("#sub").textContent = `${num(m.toko)} toko · ${num(m.promotor)} promotor · ${num(m.penjualan)} baris penjualan`;
+    isiOpsi($("#fSeri"), m.seri || [], "Semua seri");
+    spuMap = m.spu_map || {};
+    isiSpu();
+  }
+
+  function isiOpsi(sel, vals, label) {
+    if (sel.options.length > 1) return;
+    vals.forEach((v) => {
+      const o = document.createElement("option");
+      o.value = v; o.textContent = v; sel.appendChild(o);
+    });
+  }
+
+  let spuTerpilih = new Set();
+  let spuDaftar = [];
+
+  function isiSpu() {
+    const seri = $("#fSeri").value;
+    const daftar = seri ? (spuMap[seri] || []) : Object.values(spuMap).flat();
+    spuDaftar = [...new Set(daftar)].sort();
+    spuTerpilih = new Set([...spuTerpilih].filter((v) => spuDaftar.includes(v)));
+    renderSpu();
+  }
+
+  function renderSpu() {
+    const cari = ($("#msCari").value || "").toLowerCase();
+    const tampil = spuDaftar.filter((v) => v.toLowerCase().includes(cari));
+    $("#msList").innerHTML = tampil.length
+      ? tampil.map((v) => `<label><input type="checkbox" value="${v}" ` +
+          `${spuTerpilih.has(v) ? "checked" : ""} /> ${v}</label>`).join("")
+      : '<div style="font-size:11px;color:#9aa1b1;padding:4px">Tidak ada SPU.</div>';
+    $("#msAll").checked = spuTerpilih.size === 0;
+    $("#msBtn").textContent = spuTerpilih.size === 0
+      ? "Semua SPU"
+      : (spuTerpilih.size === 1 ? [...spuTerpilih][0] : `${spuTerpilih.size} SPU dipilih`);
+    $("#msList").querySelectorAll("input").forEach((c) =>
+      c.addEventListener("change", () => {
+        if (c.checked) spuTerpilih.add(c.value); else spuTerpilih.delete(c.value);
+        renderSpu();
+      }));
+  }
+
+  $("#msAll").addEventListener("change", () => {
+    spuTerpilih = new Set();
+    renderSpu();
+  });
+  $("#msCari").addEventListener("input", renderSpu);
+  $("#msBtn").addEventListener("click", (e) => {
+    e.stopPropagation();
+    $("#msPanel").classList.toggle("show");
+  });
+  document.addEventListener("click", (e) => {
+    if (!$("#msSpu").contains(e.target)) $("#msPanel").classList.remove("show");
+  });
+  $("#fSeri").addEventListener("change", isiSpu);
+
+  document.querySelectorAll("button[data-jenis]").forEach((b) =>
+    b.addEventListener("click", () => { jenisAktif = b.dataset.jenis; $("#fileInput").click(); }));
+
+  $("#fileInput").addEventListener("change", async (e) => {
+    const f = e.target.files[0];
+    if (!f || !jenisAktif) return;
+    const tombol = [...document.querySelectorAll("button[data-jenis]")];
+    tombol.forEach((b) => {
+      b.disabled = true; b.style.opacity = ".6";
+      if (!b.dataset.asli) b.dataset.asli = b.textContent;
+      b.textContent = "⏳ Memproses…";
+    });
+    $("#hint").textContent = `Mengunggah ${f.name} (${(f.size / 1024 / 1024).toFixed(1)} MB)…`;
+    const ovA = document.getElementById("progOverlay");
+    if (ovA) ovA.style.display = "block";
+    try { progMulai(); } catch (e) { console.warn("progress:", e); }
+    $("#progHint").textContent = `Mengunggah ${(f.size / 1024 / 1024).toFixed(1)} MB — file besar bisa 1–2 menit.`;
+    const ovh = document.getElementById("ovHint");
+    if (ovh) ovh.textContent = `Mengunggah ${(f.size / 1024 / 1024).toFixed(1)} MB`;
+    let d;
+    try {
+      const url = `/api/launch/upload?jenis=${encodeURIComponent(jenisAktif)}` +
+                  `&name=${encodeURIComponent(f.name)}`;
+      const res = await fetch(url, {
+        method: "POST", body: f,
+        headers: { "Content-Type": "application/octet-stream" },
+      });
+      $("#hint").textContent = "Memproses file… (file besar bisa 1–2 menit)";
+      d = await res.json();
+    } catch (err) {
+      $("#hint").textContent = "Gagal jaringan: " + err.message;
+      progSelesai(false, "gagal jaringan");
+      tombol.forEach((b) => { b.disabled = false; b.style.opacity = "1"; b.textContent = b.dataset.asli || "Upload"; });
+      return;
+    }
+    tombol.forEach((b) => { b.disabled = false; b.style.opacity = "1"; b.textContent = b.dataset.asli || "Upload"; });
+    if (!d.ok) { $("#hint").textContent = "Gagal: " + d.error; progSelesai(false, d.error); return; }
+    const h = d.hasil || {};
+    const info = h.toko ? `${h.toko} toko` : h.promotor ? `${h.promotor} promotor (${h.cocok} cocok)`
+      : h.penjualan ? `${h.penjualan} baris penjualan` : "berhasil";
+    $("#hint").textContent = `Berhasil: ${info} · sheet "${h.sheet || "-"}"`;
+    progSelesai(true);
+    e.target.value = "";
+    $("#fSeri").innerHTML = '<option value="">Semua seri</option>';
+    meta();
+  function susunParams() {
+    const p = new URLSearchParams();
+    if ($("#fSeri").value) p.set("seri", $("#fSeri").value);
+    [...spuTerpilih].forEach((v) => p.append("spu", v));
+    p.set("bulan", $("#fBulan").value);
+    p.set("min", $("#fMin").value || "0");
+    if ($("#fProm").checked) p.set("promotor", "1");
+    if ($("#fBatas").value) p.set("batas", $("#fBatas").value);
+    p.set("jenis", $("#fJenis").value);
+    return p;
+  }
+
+  $("#btnExport").addEventListener("click", () => {
+    window.location = "/api/launch/export?" + susunParams().toString();
+  });
+
+
+
+  function progLabel(v) {
+    if (v < 22) return "Membaca master toko & filter…";
+    if (v < 45) return "Menghitung penjualan per toko…";
+    if (v < 68) return "Menggabungkan data promotor…";
+    if (v < 88) return "Mengurutkan & menyusun target…";
+    return "Menyelesaikan…";
+  }
+
+  function progRender() {
+    const pct = Math.floor(PROG.val);
+    const ov = document.getElementById("progOverlay");
+    if (ov) {
+      ov.style.display = "block";
+      document.getElementById("ovFill").style.width = PROG.val.toFixed(1) + "%";
+      document.getElementById("ovPct").textContent = pct + "%";
+      document.getElementById("ovLabel").textContent = progLabel(PROG.val);
+      document.getElementById("ovTime").textContent = ((performance.now() - PROG.t0) / 1000).toFixed(1).replace(".", ",") + " s";
+    }
+    $("#progFill").style.width = PROG.val.toFixed(1) + "%";
+    $("#progPct").textContent = Math.floor(PROG.val) + "%";
+    $("#progLabel").textContent = progLabel(PROG.val);
+    $("#progTime").textContent = ((performance.now() - PROG.t0) / 1000).toFixed(1).replace(".", ",") + " s";
+  }
+
+  function progMulai() {
+    PROG = { raf: 0, t0: performance.now(), val: 0, target: 6, aktif: true };
+    $("#progCard").style.display = "block";
+    $("#progFill").classList.remove("gagal");
+    $("#progHint").textContent = "Semakin banyak data, semakin lama — jangan tutup halaman.";
+    progRender();
+    const tick = () => {
+      if (!PROG.aktif) return;
+      PROG.target = Math.min(92, PROG.target + 0.055);
+      PROG.val += (PROG.target - PROG.val) * 0.035;
+      progRender();
+      PROG.raf = requestAnimationFrame(tick);
+    };
+    PROG.raf = requestAnimationFrame(tick);
+  }
+
+  function progSelesai(ok, pesan) {
+    PROG.aktif = false;
+    cancelAnimationFrame(PROG.raf);
+    if (ok) {
+      const sisa = Math.max(0, 700 - (performance.now() - PROG.t0));
+      setTimeout(() => {
+      PROG.val = 100;
+      $("#progFill").style.width = "100%";
+      $("#progPct").textContent = "100%";
+      $("#progLabel").textContent = "Selesai";
+      $("#progTime").textContent = ((performance.now() - PROG.t0) / 1000).toFixed(1).replace(".", ",") + " s";
+      const ov = document.getElementById("progOverlay");
+      if (ov) { document.getElementById("ovPct").textContent = "100%"; document.getElementById("ovLabel").textContent = "Selesai"; }
+      setTimeout(() => {
+        $("#progCard").style.display = "none";
+        if (ov) ov.style.display = "none";
+      }, 1400);
+      }, sisa);
+    } else {
+      $("#progFill").classList.add("gagal");
+      $("#progFill").style.width = "100%";
+      $("#progPct").textContent = "—";
+      $("#progLabel").textContent = "Gagal: " + (pesan || "terjadi kesalahan");
+      $("#progHint").textContent = "Periksa filter lalu coba lagi.";
+    }
+  }
+
+  $("#btnHitung").addEventListener("click", async () => {
+    const p = susunParams();
+    $("#btnHitung").disabled = true;
+    $("#btnHitung").dataset.asli = $("#btnHitung").textContent;
+    $("#btnHitung").textContent = "⏳ Menghitung…";
+    const ovA = document.getElementById("progOverlay");
+    if (ovA) ovA.style.display = "block";
+    try { progMulai(); } catch (e) { console.warn("progress:", e); }
+    let ok = false;
+    try {
+      const d = await (await fetch("/api/launch/hitung?" + p.toString())).json();
+      if (!d.ok) { progSelesai(false, d.error); return; }
+      const r = d.ringkasan;
+      $("#kKandidat").textContent = num(r.total_kandidat);
+      $("#kTarget").textContent = num(r.target);
+      $("#kTargetSub").textContent = r.batas ? `dibatasi ${num(r.batas)}` : "semua kandidat";
+      $("#kProm").textContent = num(r.promotor);
+      $("#kNon").textContent = num(r.non_promotor);
+      $("#kNilai").textContent = rp(r.total_nilai);
+      $("#kNilaiSub").textContent = `${num(r.total_qty)} unit`;
+      $("#hint").textContent = `Periode: ${(r.bulan || []).join(", ")} · Seri: ${r.seri} · SPU: ${r.spu}`;
+
+      const tgt = d.target || [];
+      $("#tbodyTarget").innerHTML = tgt.length
+        ? tgt.map((t, i) => `<tr><td>${i + 1}</td>
+            <td style="font-family:ui-monospace,Consolas,monospace">${t.store_code}</td>
+            <td>${t.store_name || "-"}</td><td>${t.kanal || "-"}</td>
+            <td>${t.region || t.city || "-"}</td>
+            <td class="num">${rp(t.nilai)}</td><td class="num">${num(t.qty)}</td>
+            <td>${t.promotor ? '<span class="pill p">Promotor</span>' : '<span class="pill">Non</span>'}</td>
+          </tr>`).join("")
+        : '<tr><td colspan="8" class="empty">Tidak ada toko lolos filter.</td></tr>';
+      ok = true;
+      progSelesai(true);
+    } catch (err) {
+      progSelesai(false, err.message);
+    } finally {
+      $("#btnHitung").disabled = false;
+      $("#btnHitung").textContent = $("#btnHitung").dataset.asli || "Hitung target";
+      if (!ok) setTimeout(() => {
+        $("#progCard").style.display = "none";
+        const ov = document.getElementById("progOverlay");
+        if (ov) ov.style.display = "none";
+      }, 4000);
+    }
+  });
+
+  meta();
+  });
+
+  function susunParams() {
+    const p = new URLSearchParams();
+    if ($("#fSeri").value) p.set("seri", $("#fSeri").value);
+    [...spuTerpilih].forEach((v) => p.append("spu", v));
+    p.set("bulan", $("#fBulan").value);
+    p.set("min", $("#fMin").value || "0");
+    if ($("#fProm").checked) p.set("promotor", "1");
+    if ($("#fBatas").value) p.set("batas", $("#fBatas").value);
+    p.set("jenis", $("#fJenis").value);
+    return p;
+  }
+
+  $("#btnExport").addEventListener("click", () => {
+    window.location = "/api/launch/export?" + susunParams().toString();
+  });
+
+  $("#btnHitung").addEventListener("click", async () => {
+    const p = susunParams();
+    const d = await (await fetch("/api/launch/hitung?" + p.toString())).json();
+    if (!d.ok) { $("#hint").textContent = d.error; return; }
+    const r = d.ringkasan;
+    $("#kKandidat").textContent = num(r.total_kandidat);
+    $("#kTarget").textContent = num(r.target);
+    $("#kTargetSub").textContent = r.batas ? `dibatasi ${num(r.batas)}` : "semua kandidat";
+    $("#kProm").textContent = num(r.promotor);
+    $("#kNon").textContent = num(r.non_promotor);
+    $("#kNilai").textContent = rp(r.total_nilai);
+    $("#kNilaiSub").textContent = `${num(r.total_qty)} unit`;
+    $("#hint").textContent = `Periode: ${(r.bulan || []).join(", ")} · Seri: ${r.seri} · SPU: ${r.spu}`;
+
+    const tgt = d.target || [];
+    $("#tbodyTarget").innerHTML = tgt.length
+      ? tgt.map((t, i) => `<tr><td>${i + 1}</td>
+          <td style="font-family:ui-monospace,Consolas,monospace">${t.store_code}</td>
+          <td>${t.store_name || "-"}</td><td>${t.kanal || "-"}</td>
+          <td>${t.region || t.city || "-"}</td>
+          <td class="num">${rp(t.nilai)}</td><td class="num">${num(t.qty)}</td>
+          <td>${t.promotor ? '<span class="pill p">Promotor</span>' : '<span class="pill">Non</span>'}</td>
+        </tr>`).join("")
+      : '<tr><td colspan="8" class="empty">Tidak ada toko lolos filter.</td></tr>';
+  });
+
+  meta();
+</script>
+<script src="/i18n-dict.js?v=7"></script>
+<script src="/i18n-add.js?v=1"></script>
+<script src="/i18n.js?v=7"></script>
+<script src="/auth-ui.js"></script>
+</body>
+</html>

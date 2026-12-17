@@ -1,0 +1,17 @@
+[Unit]
+Description=Asisten Data (branding AI assistant)
+After=network.target
+
+[Service]
+Type=simple
+User=asisten
+WorkingDirectory=/opt/asisten-data
+Environment=PYTHONUNBUFFERED=1
+Environment=PYTHONUTF8=1
+Environment=TZ=Asia/Jakarta
+ExecStart=/opt/asisten-data/.venv/bin/python app.py --host 127.0.0.1 --port 8000 --no-browser
+Restart=always
+RestartSec=3
+
+[Install]
+WantedBy=multi-user.target

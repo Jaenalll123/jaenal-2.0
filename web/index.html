@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Asisten Data</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%234f46e5'/%3E%3Cpath d='M9 22V10h5a4 4 0 0 1 0 8H9m0 0h6.5' stroke='white' stroke-width='2.2' fill='none' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E" />
+<link rel="stylesheet" href="/styles.css?v=10" />
+  <link rel="stylesheet" href="/theme.css?v=1" />
+</head>
+<body>
+<div class="app" id="app">
+  <aside class="sidebar" id="sidebar">
+    <div class="brand">
+      <div class="brand-mark">A</div>
+      <div class="brand-text">
+        <strong>Asisten Data</strong>
+        <span id="dbName">memuat…</span>
+      </div>
+    </div>
+
+    <div class="side-section">
+      <div class="side-title">
+        <span>Tabel</span>
+        <button class="icon-btn tiny" id="reloadBtn" title="Muat ulang skema">
+          <svg viewBox="0 0 24 24" width="14" height="14"><path d="M20 11a8 8 0 1 0-2.3 5.7M20 4v7h-7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </button>
+      </div>
+      <div id="tableList" class="table-list"><div class="muted small">Memuat…</div></div>
+    </div>
+
+    <div class="side-section grow">
+      <div class="side-title"><span>Contoh pertanyaan</span></div>
+      <div id="exampleList" class="example-list"></div>
+    </div>
+
+    <div class="side-foot">
+      <span id="modeBadge" class="badge">…</span>
+      <button class="icon-btn" id="settingsBtn" title="Pengaturan">
+        <svg viewBox="0 0 24 24" width="17" height="17"><path d="M12 15.2a3.2 3.2 0 1 0 0-6.4 3.2 3.2 0 0 0 0 6.4Z" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M19.4 15a1.7 1.7 0 0 0 .34 1.87l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.7 1.7 0 0 0-1.87-.34 1.7 1.7 0 0 0-1.03 1.56V21a2 2 0 1 1-4 0v-.09A1.7 1.7 0 0 0 8.9 19.3a1.7 1.7 0 0 0-1.87.34l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.7 1.7 0 0 0 .34-1.87 1.7 1.7 0 0 0-1.56-1.03H3a2 2 0 1 1 0-4h.09A1.7 1.7 0 0 0 4.7 8.9a1.7 1.7 0 0 0-.34-1.87l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.7 1.7 0 0 0 1.87.34H9.1a1.7 1.7 0 0 0 1.03-1.56V3a2 2 0 1 1 4 0v.09a1.7 1.7 0 0 0 1.03 1.56 1.7 1.7 0 0 0 1.87-.34l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.7 1.7 0 0 0-.34 1.87v.04a1.7 1.7 0 0 0 1.56 1.03H21a2 2 0 1 1 0 4h-.09a1.7 1.7 0 0 0-1.51 1Z" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </button>
+    </div>
+  </aside>
+
+  <main class="main">
+    <header class="topbar">
+      <button class="icon-btn only-mobile" id="menuBtn" title="Menu">
+        <svg viewBox="0 0 24 24" width="18" height="18"><path d="M4 7h16M4 12h16M4 17h16" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+      </button>
+      <div class="topbar-title">
+        <h1>Tanya datamu</h1>
+        <p id="topSub">Asisten AI untuk database Anda</p>
+      </div>
+      <a class="ghost-btn" href="/portal" style="text-decoration:none">
+        <svg viewBox="0 0 24 24" width="14" height="14"><path d="M4 7h16M4 12h16M4 17h10" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg>
+        Portal Area
+      </a>
+      <a class="ghost-btn" href="/dashboard" style="text-decoration:none">
+        <svg viewBox="0 0 24 24" width="14" height="14"><path d="M4 4h7v7H4zM13 4h7v4h-7zM13 10h7v10h-7zM4 13h7v7H4z" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/></svg>
+        Dashboard
+      </a>
+      <button class="ghost-btn" id="newChatBtn">
+        <svg viewBox="0 0 24 24" width="15" height="15"><path d="M12 5v14M5 12h14" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+        Obrolan baru
+      </button>
+    </header>
+
+    <div class="chat" id="chat">
+      <div class="messages" id="messages"></div>
+      <div class="composer-wrap">
+        <div class="attach-bar" id="attachBar" hidden>
+          <div class="attach-thumbs" id="attachThumbs"></div>
+          <label class="tipe-label">Tipe toko
+            <select id="tipeSelect">
+              <option value="sis_35">SIS 3.5</option>
+              <option value="sis_30">SIS 3.0</option>
+              <option value="realme_store">Realme Store</option>
+              <option value="erafone">Erafone</option>
+              <option value="no_counter">No Counter</option>
+            </select>
+          </label>
+          <input id="storeCode" class="store-input" placeholder="Kode toko (opsional)" maxlength="12" />
+          <button class="icon-btn" id="removeAttach" title="Hapus semua foto">✕</button>
+        </div>
+        <div class="composer">
+          <button class="icon-btn attach-btn" id="attachBtn" title="Lampirkan foto display">
+            <svg viewBox="0 0 24 24" width="18" height="18">
+              <path d="M4 16.5V6a2 2 0 0 1 2-2h8.5L20 9.5V18a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2Z" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/>
+              <path d="m4 15 4.5-4.5 4 4L15 12l5 5" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>
+              <circle cx="9" cy="9" r="1.4" fill="currentColor"/>
+            </svg>
+          </button>
+          <textarea id="input" rows="1" placeholder="Tanyakan data, atau lampirkan foto display untuk diaudit…"></textarea>
+          <button id="sendBtn" class="send-btn" title="Kirim (Enter)">
+            <svg viewBox="0 0 24 24" width="18" height="18"><path d="M4 12 20 4l-6 16-3.2-6.8L4 12Z" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round"/></svg>
+          </button>
+        </div>
+        <div class="composer-hint">Enter kirim · Shift+Enter baris baru · tempel gambar dengan Ctrl+V</div>
+      </div>
+    </div>
+  </main>
+
+  <div class="scrim" id="scrim"></div>
+</div>
+
+<div class="modal" id="settingsModal" hidden>
+  <div class="modal-card">
+    <div class="modal-head">
+      <h2>Pengaturan</h2>
+      <button class="icon-btn" id="closeSettings" title="Tutup">✕</button>
+    </div>
+    <p class="muted small">API key disimpan lokal di file <code>.env</code> pada folder aplikasi dan tidak pernah dikirim ke mana pun selain penyedia AI yang Anda pilih.</p>
+    <label>Penyedia
+      <select id="provider">
+        <option value="deepseek">DeepSeek (murah, berbayar)</option>
+        <option value="gemini">Google Gemini (kuota gratis)</option>
+        <option value="groq">Groq (kuota gratis)</option>
+        <option value="openrouter">OpenRouter (model gratis)</option>
+        <option value="openai">OpenAI (berbayar)</option>
+        <option value="custom">Custom (OpenAI-compatible)</option>
+      </select>
+    </label>
+    <label>Model
+      <input id="model" type="text" placeholder="deepseek-chat" />
+    </label>
+    <label>Base URL
+      <input id="baseUrl" type="text" placeholder="https://api.deepseek.com" />
+    </label>
+    <label>API Key
+      <input id="apiKey" type="password" placeholder="sk-…" autocomplete="off" />
+    </label>
+    <div class="modal-actions">
+      <button class="link-btn danger" id="clearKeyBtn">Hapus API key</button>
+      <button class="link-btn" id="testBtn">Tes koneksi</button>
+      <div class="spacer"></div>
+      <button class="ghost-btn" id="cancelSettings">Tutup</button>
+      <button class="primary-btn" id="saveSettings">Simpan</button>
+    </div>
+    <p class="muted small" id="settingsStatus"></p>
+  </div>
+</div>
+
+<input type="file" id="fileInput" accept="image/*" multiple hidden />
+<script src="/app.js?v=10"></script>
+<script src="/i18n-dict.js?v=7"></script>
+<script src="/i18n-add.js?v=1"></script>
+<script src="/i18n.js?v=7"></script>
+</body>
+</html>

@@ -1,0 +1,127 @@
+{
+  "id": "c01",
+  "judul": "realme C01 Series Display Guideline",
+  "versi": "22 Oct (final)",
+  "sumber_file": "C01 Series Display Guideline 22Oct fin.pptx",
+  "slide_rujukan": 43,
+  "cakupan": "Peluncuran realme C01 Series. Install 24 Okt - 5 Nov; display checking 26 Okt - 6 Nov; fix display & final pass 9 Nov. Billboard dan lightbox tidak berubah.",
+  "prinsip": [
+    "Hanya memakai material baru C01. Dilarang mencampur dengan material lama (15 series, PVC, waterproof props).",
+    "Semua toko yang menjual realme wajib terpasang POSM C01.",
+    "Tentcard dan desktop luminous panel selalu menghadap arah lalu lintas pengunjung (traffic customer).",
+    "Tentcard / LED poster maksimal 2 unit per meja: 1 product KV + 1 pre-order poster.",
+    "Sisi depan demotable = material kampanye C01; sisi belakang = material seri 16 (bukan C01)."
+  ],
+  "larangan": [
+    "Hanging flag TIDAK dipasang di realme store (hanya untuk Erafone).",
+    "Jangan menutup atau menghalangi logo realme di dalam showcase.",
+    "Jangan meninggalkan POSM lama: sticker demotable 15 series, seluruh POSM 15 series PVC, new product stand lama, waterproof props, KT board 16 series.",
+    "Jangan biarkan sticker new product lama (C85 / 15 / 14 series) menempel di showcase."
+  ],
+  "per_tipe_toko": {
+    "realme_store": {
+      "nama": "Realme Store / Brand Store",
+      "material": [
+        "LED Poster / KT Board (maks 2: 1 product KV + 1 pre-order poster)",
+        "Baloon",
+        "Desk Luminous KV / Tentcard (maks 2)",
+        "C01 Main Props atau C01 Product Highlighter (sisi depan)",
+        "New 16 Main Display Props, New Phone Docking & Price Card, New 16 Desk Logo (sisi belakang)"
+      ],
+      "catatan": [
+        "Tidak perlu hanging flag.",
+        "Water props versi lokal (tanpa lighting) harus di-take out."
+      ]
+    },
+    "sis_35": {
+      "nama": "SIS 3.5 (traditional, dalam/luar)",
+      "material": [
+        "Brochure Tentcard (maks 2 per meja)",
+        "C01 Product Highlighter",
+        "Baloon",
+        "KT Board (display luar)"
+      ],
+      "catatan": [
+        "Tentcard dan desktop luminous panel menghadap traffic customer.",
+        "Sisi belakang demotable memakai material seri 16."
+      ]
+    },
+    "sis_30": {
+      "nama": "SIS 3.0 (traditional, basic)",
+      "material": ["KT Board", "Tentcard", "Baloon"],
+      "catatan": ["Tentcard dan desktop luminous panel menghadap traffic customer."]
+    },
+    "erafone": {
+      "nama": "Erafone Store",
+      "material": [
+        "Hanging Flag Erafone",
+        "KT Board Erafone atau Easel Erafone (standar)",
+        "Tentcard (maks 2)",
+        "C01 Product Highlighter",
+        "Baloon"
+      ],
+      "catatan": [
+        "Bentuk demotable Erafone: Round / U / L / Island (4 atau 6 unit).",
+        "Hanging flag hanya berlaku di Erafone."
+      ]
+    },
+    "no_counter": {
+      "nama": "No Counter Store",
+      "material": ["Hanging Poster", "Brochure Tentcard", "Baloon", "Dummy Box"],
+      "catatan": ["Tentcard dan desktop luminous menghadap traffic customer."]
+    }
+  },
+  "per_display": {
+    "demotable_front": {
+      "wajib": ["Desk Luminous KV / Tentcard", "C01 Main Props atau Product Highlighter", "Baloon (bila skema)"],
+      "maks_tentcard": 2
+    },
+    "demotable_back": {
+      "wajib": ["New 16 Main Display Props", "New Phone Docking & Price Card", "New 16 Desk Logo"]
+    },
+    "experience_8": {
+      "wajib": ["16 Series New Product Stand di meja pertama"],
+      "catatan": ["Double table: meja kedua tetap memakai C100 New Product Stand."]
+    },
+    "experience_10": {
+      "wajib": ["Seri tinggi ditempatkan di tengah"],
+      "catatan": ["New Product Stand 16 pada meja pertama untuk double table."]
+    },
+    "showcase": {
+      "wajib": [
+        "14 box dummy ukuran baru",
+        "Susunan 3 lapis sesuai planogram",
+        "Logo realme pada showcase terlihat"
+      ],
+      "catatan": ["Sticker lama C85 / 15 / 14 series harus dilepas."]
+    }
+  },
+  "checklist_audit": [
+    {"id": "C01", "bobot": 3, "kriteria": "Material utama C01 terlihat (main props 520 atau product highlighter).", "cara": "Kenali bentuk material C01 di foto; sebutkan bila hanya terlihat sebagian."},
+    {"id": "LAMA", "bobot": 3, "kriteria": "Tidak ada POSM lama: sticker demotable 15 series, POSM 15 series PVC, waterproof props, atau poster/KT board cetak 16 series. CATATAN: New 16 Main Display Props di sisi belakang demotable BUKAN pelanggaran.", "cara": "Cari angka seri 15/C85/14, material PVC transparan, properti berisi air, atau poster cetak lama."},
+    {"id": "CAMPUR", "bobot": 2, "kriteria": "Tidak mencampur material kampanye C01 dengan POSM seri lain pada bidang yang sama. Backdrop seri 16 di belakang demotable adalah standar, bukan pencampuran.", "cara": "Bandingkan gaya/desain material dalam satu bidang pandang; bedakan backdrop belakang vs material depan."},
+    {"id": "LOGO", "bobot": 3, "kriteria": "Logo realme pada showcase/fascia tidak terhalang material.", "cara": "Periksa apakah ada poster/box menutupi logo."},
+    {"id": "FLAG", "bobot": 2, "kriteria": "Hanging flag tidak ada di realme store.", "cara": "Cari bendera gantung di atas area display."},
+    {"id": "TENT", "bobot": 2, "kriteria": "Tentcard/LED poster maksimal 2 per meja dan menghadap arah pengunjung.", "cara": "Hitung jumlah tentcard dan lihat arah hadapnya."},
+    {"id": "BELAKANG", "bobot": 2, "kriteria": "Bila sisi belakang terlihat: memakai New 16 Main Display Props + New Phone Docking & Price Card + New 16 Desk Logo. Bila foto tidak menampilkan sisi belakang, jawab na.", "cara": "Periksa sisi meja yang membelakangi pengunjung; jangan nilai bila tidak terlihat."},
+    {"id": "SHOWCASE", "bobot": 2, "kriteria": "Showcase memakai dummy box ukuran baru, 14 box, 3 lapis, sticker baru.", "cara": "Hitung kasar jumlah box dan periksa jenis sticker."},
+    {"id": "BALON", "bobot": 1, "kriteria": "Baloon terpasang sesuai skema (bila area luar/meja).", "cara": "Cari balon kuning realme."},
+    {"id": "KONDISI", "bobot": 2, "kriteria": "Material tidak rusak, kotor, miring, atau jatuh.", "cara": "Periksa fisik material pada foto."},
+    {"id": "WATER", "bobot": 1, "kriteria": "Water props versi lama sudah dilepas.", "cara": "Cari properti plastik transparan berisi air."},
+    {"id": "STAND16", "bobot": 2, "kriteria": "New Product Stand 16 terpasang di meja pertama pada konfigurasi 8/10-seat. Bila display bukan konfigurasi itu, jawab na.", "cara": "Kenali stand produk di tengah/ujung meja; pastikan jumlah meja."},
+    {"id": "ERAFONE", "bobot": 3, "kriteria": "Khusus Erafone: hanging flag dan KT board/easel Erafone terlihat. Bila foto hanya menampilkan meja tanpa area atas toko, jawab na untuk bagian flag.", "cara": "Periksa area atas toko; jangan menilai flag dari foto meja saja."},
+    {"id": "INFOBOARD", "bobot": 1, "kriteria": "Toko street dengan promotor memakai Infoboard.", "cara": "Cari papan info di depan toko."}
+  ],
+  "panduan_foto": [
+    "Ambil foto landscape, seluruh meja/display masuk frame (wide shot).",
+    "Tambahan close-up untuk area yang diragukan (tentcard, logo, sticker).",
+    "Hindari backlight kuat dan sudut miring ekstrem.",
+    "Sebutkan tipe toko saat mengirim foto agar rubrik yang dipakai tepat."
+  ],
+  "batasan": [
+    "Jumlah unit tidak dapat dihitung akurat bila foto terpotong atau material saling menutupi.",
+    "Ukuran fisik (cm) dan sudut tidak dapat diukur dari foto.",
+    "Material yang mirip antar seri perlu close-up atau konfirmasi manusia.",
+    "Hasil AI dipakai untuk triage; keputusan final tetap di tim display."
+  ]
+}

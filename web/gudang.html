@@ -1,0 +1,258 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Gudang Inti · Asisten Data</title>
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+<style>
+  :root { --bg:#f5f6fa; --card:#fff; --line:#e6e8f0; --ink:#14161f; --muted:#6b7280; --y:#f4b400; }
+  * { box-sizing:border-box; }
+  body { margin:0; font-family:"Inter","Segoe UI",system-ui,sans-serif; background:var(--bg); color:var(--ink); }
+  header { display:flex; align-items:center; gap:12px; padding:12px 20px; background:#14161f; color:#fff; }
+  .logo { background:var(--y); color:#2b2200; font-weight:800; padding:3px 10px; border-radius:7px; }
+  header h1 { font-size:15px; margin:0; font-weight:650; }
+  header .sub { font-size:11.5px; color:#9aa1b1; }
+  header .spacer { flex:1; }
+  header a { color:#dfe3ee; text-decoration:none; font-size:12px; border:1px solid #2b3040; padding:6px 10px; border-radius:8px; }
+  .wrap { max-width:1240px; margin:0 auto; padding:16px 18px 50px; }
+  .kpi { display:grid; grid-template-columns:repeat(4,1fr); gap:12px; margin-bottom:12px; }
+  .k { background:var(--card); border:1px solid var(--line); border-radius:13px; padding:13px 15px; }
+  .k span { font-size:10.5px; color:var(--muted); text-transform:uppercase; letter-spacing:.05em; }
+  .k strong { display:block; font-size:22px; letter-spacing:-.6px; margin-top:3px; }
+  .grid { display:grid; grid-template-columns:1.05fr .95fr; gap:12px; margin-bottom:12px; }
+  .card { background:var(--card); border:1px solid var(--line); border-radius:13px; padding:14px 16px; }
+  .card h2 { font-size:13px; margin:0 0 8px; }
+  .card .hint { font-size:11px; color:var(--muted); margin:0 0 10px; }
+  #map { height:330px; border-radius:10px; }
+  .wh-grid { display:grid; grid-template-columns:repeat(5,1fr); gap:8px; }
+  .wh { border:1px solid var(--line); border-radius:10px; padding:9px 10px; cursor:pointer; background:#fafbfe; }
+  .wh:hover { border-color:#c7cbf5; background:#eef0ff; }
+  .wh b { display:block; font-size:11.5px; }
+  .wh span { font-size:10.5px; color:var(--muted); }
+  table { width:100%; border-collapse:collapse; font-size:12px; }
+  th { text-align:left; font-size:10px; color:#9aa1b1; text-transform:uppercase; padding:7px 6px; border-bottom:1px solid var(--line); white-space:nowrap; }
+  td { padding:7px 6px; border-bottom:1px solid #f1f3f9; }
+  .num { text-align:right; font-variant-numeric:tabular-nums; }
+  select, input { font-family:inherit; font-size:12.5px; border:1px solid var(--line); border-radius:8px; padding:8px 10px; background:#fcfcfe; }
+  button { font-family:inherit; font-size:12.5px; font-weight:650; border:0; border-radius:8px; padding:8px 13px; background:var(--y); color:#332700; cursor:pointer; }
+  button.ghost { background:#fff; border:1px solid var(--line); color:#374151; }
+  .filters { display:flex; gap:8px; flex-wrap:wrap; margin-bottom:8px; }
+  .filters input[type=search] { flex:1; min-width:160px; }
+  .tag { font-size:10px; padding:2px 7px; border-radius:999px; background:#f1f3f9; color:#4b5563; }
+  .tag.low { background:#fdecec; color:#c0272d; }
+  .tag.ok { background:#e8f8ef; color:#0f8a45; }
+  .res { display:flex; align-items:center; gap:10px; border:1px solid var(--line); border-radius:10px; padding:8px 10px; margin-top:6px; font-size:12px; }
+  .res b { font-size:12.5px; }
+  .res .sp { margin-left:auto; }
+  .empty { padding:22px; text-align:center; color:var(--muted); font-size:12.5px; }
+  .muted { color:var(--muted); }
+  @media (max-width:1000px){ .kpi{grid-template-columns:1fr 1fr} .grid{grid-template-columns:1fr} .wh-grid{grid-template-columns:1fr 1fr} }
+</style>
+  <link rel="stylesheet" href="/theme.css?v=1" />
+</head>
+<body>
+<header>
+  <span class="logo"><img src="/img/jaenal.jpg" alt="JAENAL" style="height:30px;width:auto;display:block"></span>
+  <div>
+    <h1>Gudang Inti · Stok &amp; Distribusi</h1>
+    <div class="sub" id="sub">Memuat…</div>
+  </div>
+  <div class="spacer"></div>
+  <a href="/dashboard">Dashboard</a>
+  <a href="/quotation">Quotation</a>
+  <a href="/portal">Portal Area</a>
+  <a href="/peta">Peta Toko</a>
+</header>
+
+<div class="wrap">
+  <div class="kpi">
+    <div class="k"><span>Gudang inti</span><strong id="kGudang">—</strong></div>
+    <div class="k"><span>Jenis barang</span><strong id="kItem">—</strong></div>
+    <div class="k"><span>Total unit</span><strong id="kUnit">—</strong></div>
+    <div class="k"><span>Stok rendah (≤5)</span><strong id="kLow">—</strong></div>
+  </div>
+
+  <div class="grid">
+    <div class="card">
+      <h2>Lokasi gudang &amp; toko</h2>
+      <p class="hint">Klik marker gudang untuk melihat stoknya.</p>
+      <div id="map"></div>
+    </div>
+
+    <div class="card">
+      <h2>Cari gudang terdekat</h2>
+      <p class="hint">Masukkan store code + nama barang untuk melihat gudang dengan stok terdekat.</p>
+      <div class="filters">
+        <input id="cariToko" placeholder="Store code" style="width:130px" />
+        <input id="cariBarang" placeholder="Barang, mis. MEJA DEMO" />
+        <input id="cariQty" type="number" min="1" value="1" style="width:70px" />
+        <button id="btnCari">Cari</button>
+      </div>
+      <div id="hasilCari"></div>
+    </div>
+  </div>
+
+  <div class="card" style="margin-bottom:12px">
+    <h2>Ringkasan gudang</h2>
+    <div class="wh-grid" id="whGrid"></div>
+  </div>
+
+  <div class="card" style="margin-bottom:12px">
+    <h2>Stok barang</h2>
+    <div class="filters">
+      <select id="fGudang"><option value="">Semua gudang</option></select>
+      <input id="fBarang" type="search" placeholder="Cari nama barang…" />
+      <button class="ghost" id="btnFilter">Terapkan</button>
+    </div>
+    <div style="max-height:420px;overflow:auto">
+      <table>
+        <thead><tr><th>Gudang</th><th>Barang</th><th>Kategori</th><th>Kondisi</th><th class="num">Qty</th><th>Update</th></tr></thead>
+        <tbody id="tbodyStok"><tr><td colspan="6" class="empty">Memuat…</td></tr></tbody>
+      </table>
+    </div>
+  </div>
+
+  <div class="grid">
+    <div class="card">
+      <h2>Stok rendah</h2>
+      <table><thead><tr><th>Gudang</th><th>Barang</th><th class="num">Qty</th></tr></thead>
+        <tbody id="tbodyLow"></tbody></table>
+    </div>
+    <div class="card">
+      <h2>Mutasi terakhir</h2>
+      <table><thead><tr><th>Tanggal</th><th>Gudang</th><th>Toko</th><th>Barang</th><th class="num">Qty</th></tr></thead>
+        <tbody id="tbodyMutasi"></tbody></table>
+    </div>
+  </div>
+</div>
+
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script>
+  const $ = (s) => document.querySelector(s);
+  const num = (n) => Number(n || 0).toLocaleString("id-ID");
+  let peta = null, layerGudang = null, ringkasan = null;
+
+  async function muat() {
+    const d = await (await fetch("/api/gudang")).json();
+    ringkasan = d;
+    $("#kGudang").textContent = (d.gudang || []).length;
+    $("#kItem").textContent = num(d.total_item);
+    $("#kUnit").textContent = num(d.total_qty);
+    $("#kLow").textContent = num((d.stok_rendah || []).length);
+    $("#sub").textContent = `${(d.gudang || []).length} gudang · ${num(d.total_item)} baris stok · ${num(d.total_qty)} unit`;
+
+    $("#whGrid").innerHTML = (d.gudang || []).map((w) => `
+      <div class="wh" data-wh="${w.kode}">
+        <b>${w.nama}</b>
+        <span>${num(w.item)} item · ${num(w.qty)} unit</span>
+      </div>`).join("");
+    document.querySelectorAll(".wh").forEach((el) =>
+      el.addEventListener("click", () => { $("#fGudang").value = el.dataset.wh; muatStok(); }));
+
+    $("#tbodyLow").innerHTML = (d.stok_rendah || []).length
+      ? d.stok_rendah.map((r) => `<tr><td>${r.gudang}</td><td>${r.nama_barang}</td><td class="num">${r.qty}</td></tr>`).join("")
+      : '<tr><td colspan="3" class="empty">Tidak ada.</td></tr>';
+    $("#tbodyMutasi").innerHTML = (d.mutasi || []).length
+      ? d.mutasi.map((r) => `<tr><td>${(r.tanggal || "").slice(0, 10)}</td><td>${r.warehouse_kode}</td>
+          <td>${r.store_code || "-"}</td><td>${r.nama_barang}</td><td class="num">${r.qty}</td></tr>`).join("")
+      : '<tr><td colspan="5" class="empty">Belum ada mutasi.</td></tr>';
+
+    isiSelectGudang(d.gudang || []);
+    gambarPeta(d.gudang || []);
+  }
+
+  function isiSelectGudang(list) {
+    const sel = $("#fGudang");
+    if (sel.options.length > 1) return;
+    list.forEach((w) => {
+      const opt = document.createElement("option");
+      opt.value = w.kode;
+      opt.textContent = w.nama;
+      sel.appendChild(opt);
+    });
+  }
+
+  async function muatStok() {
+    const params = new URLSearchParams();
+    if ($("#fGudang").value) params.set("wh", $("#fGudang").value);
+    if ($("#fBarang").value.trim()) params.set("q", $("#fBarang").value.trim());
+    const d = await (await fetch("/api/gudang/stok?" + params.toString())).json();
+    const rows = d.baris || [];
+    $("#tbodyStok").innerHTML = rows.length
+      ? rows.map((r) => `<tr>
+          <td>${r.gudang}</td><td>${r.nama_barang}</td><td class="muted">${r.kategori || ""}</td>
+          <td>${r.kondisi || ""}</td>
+          <td class="num"><span class="tag ${r.qty <= 5 ? "low" : "ok"}">${r.qty}</span></td>
+          <td class="muted">${(r.updated_at || "").slice(0, 10)}</td></tr>`).join("")
+      : '<tr><td colspan="6" class="empty">Tidak ada data.</td></tr>';
+  }
+
+  function gambarPeta(list) {
+    if (typeof L === "undefined") {
+      $("#map").innerHTML = '<div class="empty">Peta butuh koneksi internet.</div>';
+      return;
+    }
+    if (!peta) {
+      peta = L.map("map", { preferCanvas: true }).setView([-6.4, 107], 7);
+      L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", { maxZoom: 18, attribution: "© OpenStreetMap" }).addTo(peta);
+    }
+    if (layerGudang) layerGudang.remove();
+    layerGudang = L.layerGroup();
+    list.forEach((w) => {
+      if (!w.latitude || !w.longitude) return;
+      L.circleMarker([w.latitude, w.longitude], {
+        radius: 10, color: "#f4b400", weight: 2, fillColor: "#f4b400", fillOpacity: .85,
+      }).bindPopup(`<b>${w.nama}</b><br>${num(w.item)} item · ${num(w.qty)} unit<br>
+        <a href="#" onclick="document.getElementById('fGudang').value='${w.kode}';muatStok();return false;">Lihat stok</a>`)
+        .addTo(layerGudang);
+    });
+    layerGudang.addTo(peta);
+  }
+
+  $("#btnCari").addEventListener("click", async () => {
+    const toko = $("#cariToko").value.trim();
+    const barang = $("#cariBarang").value.trim();
+    const qty = Number($("#cariQty").value || 1);
+    const box = $("#hasilCari");
+    if (!toko || !barang) { box.innerHTML = '<div class="empty">Isi store code dan barang.</div>'; return; }
+    box.innerHTML = '<div class="empty">Mencari…</div>';
+    const d = await (await fetch(`/api/gudang/terdekat?toko=${encodeURIComponent(toko)}&barang=${encodeURIComponent(barang)}&qty=${qty}`)).json();
+    if (!d.ok) { box.innerHTML = `<div class="empty">${d.error || "Tidak ditemukan"}</div>`; return; }
+    if (!d.kandidat.length) { box.innerHTML = '<div class="empty">Tidak ada gudang dengan stok barang tersebut.</div>'; return; }
+    box.innerHTML = d.kandidat.map((k) => `
+      <div class="res">
+        <div><b>${k.nama}</b><br><span class="muted">${k.kota || ""} · stok ${num(k.stok)} unit · ${k.jarak_km} km</span></div>
+        <div class="sp"><button data-wh="${k.kode}" data-barang="${k.contoh}">Suplai</button></div>
+      </div>`).join("") +
+      `<p class="hint" style="margin-top:8px">Toko: ${d.toko.store_name} · butuh ${d.butuh} unit</p>`;
+    box.querySelectorAll("button").forEach((b) =>
+      b.addEventListener("click", () => suplai(toko, b.dataset.wh, b.dataset.barang, qty)));
+  });
+
+  async function suplai(toko, wh, barang, qty) {
+    const res = await fetch("/api/gudang/suplai", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ toko, warehouse: wh, barang, qty, keterangan: "Suplai via dashboard gudang" }),
+    });
+    const d = await res.json();
+    const box = $("#hasilCari");
+    if (!d.ok) { box.insertAdjacentHTML("afterbegin", `<div class="empty" style="color:#c0272d">${d.error}</div>`); return; }
+    box.insertAdjacentHTML("afterbegin",
+      `<div class="res"><div><b>✓ ${d.qty} unit dikirim</b><br>
+        <span class="muted">${d.barang} · ${d.warehouse} · sisa stok ${num(d.sisa_stok)}</span></div></div>`);
+    muat();
+    muatStok();
+  }
+
+  $("#btnFilter").addEventListener("click", muatStok);
+  $("#fBarang").addEventListener("keydown", (e) => { if (e.key === "Enter") muatStok(); });
+
+  muat().then(muatStok);
+</script>
+<script src="/i18n-dict.js?v=7"></script>
+<script src="/i18n-add.js?v=1"></script>
+<script src="/i18n.js?v=7"></script>
+</body>
+</html>

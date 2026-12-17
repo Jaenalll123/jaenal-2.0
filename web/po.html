@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Purchase Order</title>
+<style>
+  * { box-sizing: border-box; }
+  body { margin:0; background:#eef0f6; font-family:"Inter","Segoe UI",system-ui,sans-serif; color:#14161f; }
+  .page { width: 210mm; min-height: 297mm; margin: 18px auto; background:#fff; padding: 20mm 18mm; box-shadow: 0 10px 40px rgba(16,24,40,.12); }
+  .head { display:flex; justify-content:space-between; align-items:flex-start; border-bottom:2px solid #14161f; padding-bottom:10px; }
+  .kop { display:flex; align-items:center; gap:14px; padding-bottom:10px; margin-bottom:10px;
+         border-bottom:3px solid #14161f; }
+  .kop img { height:52px; width:auto; display:block; }
+  .kop-teks { flex:1; }
+  .kop-nama { font-size:17px; font-weight:800; letter-spacing:-.3px; }
+  .kop-alamat { font-size:10.5px; color:#4b5563; line-height:1.5; max-width:640px; margin-top:2px; }
+  .brand { font-size:22px; font-weight:800; letter-spacing:-.5px; }
+  .brand span { background:#f4b400; padding:2px 8px; border-radius:6px; }
+  .head h1 { font-size:20px; margin:6px 0 0; letter-spacing:.5px; }
+  .meta { font-size:12px; color:#4b5563; text-align:right; line-height:1.7; }
+  .grid { display:grid; grid-template-columns:1fr 1fr; gap:14px; margin-top:16px; font-size:12.5px; }
+  .box { background:#fafbfe; border:1px solid #e6e8f0; border-radius:8px; padding:10px 12px; }
+  .box span { display:block; font-size:10px; color:#9aa1b1; text-transform:uppercase; letter-spacing:.05em; margin-bottom:3px; }
+  .taxbadge { display:inline-block; font-size:9px; font-weight:700; padding:2px 7px; border-radius:999px; margin-top:4px; }
+  .taxbadge.pkp { background:#e8f8ef; color:#0f8a45; }
+  .taxbadge.non { background:#f1f3f9; color:#6b7280; }
+  table { width:100%; border-collapse:collapse; margin-top:16px; font-size:12px; }
+  th { background:#f4b400; text-align:left; padding:8px; font-size:11px; }
+  td { padding:8px; border-bottom:1px solid #e9ebf3; vertical-align:top; }
+  .num { text-align:right; font-variant-numeric:tabular-nums; }
+  .total { margin-top:12px; margin-left:auto; width:380px; font-size:12.5px; }
+  .total div { display:flex; justify-content:space-between; gap:16px; padding:5px 0; align-items:baseline; }
+  .total span:first-child { flex:1; }
+  .total b { white-space:nowrap; }
+  .total .grand { border-top:2px solid #14161f; font-weight:800; font-size:14px; margin-top:4px; }
+  .sign { display:grid; grid-template-columns:1fr 1fr; gap:40px; margin-top:60px; font-size:12px; text-align:center; }
+  .sign div div { margin-top:56px; border-top:1px solid #9aa1b1; padding-top:6px; }
+  .toolbar { max-width:210mm; margin:16px auto 0; display:flex; gap:8px; justify-content:flex-end; }
+  .toolbar button, .toolbar a { font-family:inherit; font-size:12.5px; padding:9px 14px; border-radius:8px; border:1px solid #d7dbe8; background:#fff; cursor:pointer; text-decoration:none; color:#374151; }
+  .toolbar button.primary { background:#f4b400; border-color:#f4b400; color:#332700; font-weight:650; }
+  .note { font-size:11px; color:#6b7280; margin-top:14px; line-height:1.6; }
+  @media print {
+    body { background:#fff; }
+    .page { box-shadow:none; margin:0; width:auto; min-height:auto; padding:12mm; }
+    .toolbar { display:none; }
+  }
+</style>
+  <link rel="stylesheet" href="/theme.css?v=1" />
+</head>
+<body>
+<div class="toolbar">
+  <a href="/admin">← Panel Admin</a>
+  <button class="primary" onclick="window.print()">Cetak / Simpan PDF</button>
+</div>
+
+<div class="page" id="page"><div class="muted" style="padding:40px;text-align:center;color:#6b7280">Memuat PO…</div></div>
+
+<script>
+  const rp = (n) => "Rp " + Number(n || 0).toLocaleString("id-ID");
+  const esc = (s) => String(s ?? "").replace(/[&<>]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;" }[c]));
+  const id = Number(location.pathname.split("/").pop());
+
+  (async () => {
+    const d = await (await fetch("/api/po/" + id)).json();
+    if (!d.ok) { document.getElementById("page").innerHTML = "<p style='padding:40px'>PO tidak ditemukan.</p>"; return; }
+    const p = d.po;
+    const items = p.items || [];
+    const baris = items.length
+      ? items.map((it, i) => `<tr><td>${i + 1}</td><td>${esc(it.nama)}</td>
+          <td class="num">${it.qty || 1}</td><td class="num">${rp(it.harga)}</td>
+          <td class="num">${rp((it.qty || 1) * it.harga)}</td></tr>`).join("")
+      : `<tr><td>1</td><td>${esc(p.deskripsi || "-")}</td><td class="num">1</td>
+         <td class="num">${rp(p.total)}</td><td class="num">${rp(p.total)}</td></tr>`;
+
+    document.getElementById("page").innerHTML = `
+      <div class="kop">
+        <img src="/assets/akg.png" alt="AKG" />
+        <div class="kop-teks">
+          <div class="kop-nama">PT. ARIS KEEP GOING</div>
+          <div class="kop-alamat">ASG Tower, 10th Floor, Unit E&amp;F, Jalan Boulevard Pantai Indah Kapuk,
+            Kamal Muara, Kecamatan Penjaringan, Kota Adm Jakarta Utara, Provinsi DKI Jakarta</div>
+        </div>
+      </div>
+      <div class="head">
+        <div><h1>PURCHASE ORDER</h1></div>
+        <div class="meta"><b>${esc(p.nomor)}</b><br>Tanggal: ${(p.tanggal || "").slice(0, 10)}<br>
+          Status: ${esc(p.status || "dibuat")}</div>
+      </div>
+      <div class="grid">
+        <div class="box"><span>Kepada Vendor</span><b>${esc(p.vendor)}</b><br>
+          <span class="taxbadge ${Number(p.pkp) === 1 ? "pkp" : "non"}">
+            ${Number(p.pkp) === 1 ? "PKP" : "NON-PKP"}</span></div>
+        <div class="box"><span>Untuk Toko</span><b>${esc(p.store_name)}</b><br>${esc(p.store_code || "")}</div>
+      </div>
+      <div class="box" style="margin-top:10px"><span>Deskripsi Pekerjaan</span>${esc(p.deskripsi || "-")}</div>
+      <table>
+        <thead><tr><th>No</th><th>Item / Pekerjaan</th><th class="num">Qty</th>
+          <th class="num">Harga Satuan</th><th class="num">Jumlah</th></tr></thead>
+        <tbody>${baris}</tbody>
+      </table>
+      <div class="total">
+        ${Number(p.pkp) === 1
+          ? `<div><span>DPP (Dasar Pengenaan Pajak)</span><b>${rp(p.dpp || (p.total - (p.ppn || 0)))}</b></div>
+             <div><span>PPN ${p.ppn_persen ? Number(p.ppn_persen) : 11}%</span><b>${rp(p.ppn)}</b></div>`
+          : `<div><span>Nilai Pekerjaan (Non-PKP, tanpa PPN)</span><b>${rp(p.dpp || p.total)}</b></div>`}
+        <div><span>Subtotal</span><b>${rp(p.total)}</b></div>
+        ${Number(p.pph23) > 0
+          ? `<div><span>PPh Pasal 23 (2%)</span><b>(${rp(p.pph23)})</b></div>` : ""}
+        <div class="grand"><span>Total Pembayaran</span><span>${rp(p.total_bayar || p.total)}</span></div>
+      </div>
+      <div class="note">Surat Purchasing Order (PO) ini telah melalui proses verifikasi dan memperoleh
+        persetujuan dari pihak yang berwenang. Dengan demikian, dokumen ini dinyatakan sah dan dapat
+        digunakan sebagai dokumen resmi perusahaan yang menjadi dasar pelaksanaan pekerjaan
+        (Surat Perintah Kerja/SPK) bagi pihak terkait, sekaligus sebagai bukti tertulis atas
+        kesepakatan dan kerja sama yang mengikat antara kedua belah pihak.</div>
+      <div class="sign">
+        <div>Dibuat oleh<div>Admin Area</div></div>
+        <div>Disetujui oleh<div>Manager</div></div>
+      </div>`;
+  })();
+</script>
+<script src="/i18n-dict.js?v=7"></script>
+<script src="/i18n-add.js?v=1"></script>
+<script src="/i18n.js?v=7"></script>
+</body>
+</html>

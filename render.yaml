@@ -1,0 +1,14 @@
+services:
+  - type: web
+    name: jaenal2
+    runtime: docker
+    plan: free
+    dockerfilePath: ./Dockerfile
+    healthCheckPath: /login
+    envVars:
+      - key: GEMINI_API_KEY
+        sync: false
+      - key: ACCESS_PASSWORD
+        sync: false
+      - key: PYTHONUTF8
+        value: "1"

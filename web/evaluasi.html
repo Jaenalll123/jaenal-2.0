@@ -1,0 +1,307 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Evaluasi Akurasi AI</title>
+<link rel="stylesheet" href="/theme.css?v=1" />
+<style>
+  :root { --bg:#f5f6fa; --card:#fff; --line:#e6e8f0; --ink:#14161f; --muted:#6b7280; --y:#f4b400; }
+  * { box-sizing:border-box; }
+  body { margin:0; background:var(--bg); color:var(--ink); font-family:"Inter","Segoe UI",system-ui,sans-serif; }
+  header { display:flex; align-items:center; gap:12px; padding:12px 20px; background:#14161f; color:#fff; flex-wrap:wrap; }
+  .logo { background:var(--y); color:#2b2200; font-weight:800; padding:3px 10px; border-radius:7px; }
+  header h1 { font-size:15px; margin:0; }
+  header .sub { font-size:11.5px; color:#9aa1b1; }
+  header .spacer { flex:1; }
+  header a { color:#dfe3ee; text-decoration:none; font-size:12px; border:1px solid #2b3040; padding:6px 10px; border-radius:8px; }
+  .wrap { max-width:1320px; margin:0 auto; padding:16px 18px 40px; }
+  .kpi-row { display:grid; grid-template-columns:repeat(4,1fr); gap:10px; margin-bottom:14px; }
+  .kpi { background:var(--card); border:1px solid var(--line); border-radius:12px; padding:12px 14px; position:relative; overflow:hidden; }
+  .kpi::after { content:""; position:absolute; left:0; top:0; bottom:0; width:3px; background:#16a34a; }
+  .kpi.blue::after{background:#2563eb} .kpi.amber::after{background:#d97706} .kpi.violet::after{background:#7c3aed}
+  .kpi span { font-size:10px; text-transform:uppercase; letter-spacing:.08em; color:var(--muted); }
+  .kpi strong { display:block; font-size:24px; margin-top:4px; }
+  .kpi small { font-size:10.5px; color:var(--muted); }
+  .grid { display:grid; grid-template-columns:1.15fr .85fr; gap:12px; margin-bottom:14px; }
+  .card { background:var(--card); border:1px solid var(--line); border-radius:13px; padding:14px 16px; }
+  .card h2 { font-size:12px; text-transform:uppercase; letter-spacing:.07em; color:#4b5563; margin:0 0 10px; }
+  table { width:100%; border-collapse:collapse; font-size:11px; }
+  th { text-align:left; font-size:9.5px; text-transform:uppercase; color:#9aa1b1; padding:7px 6px; border-bottom:1px solid var(--line); white-space:nowrap; }
+  td { padding:6px; border-bottom:1px solid #f1f3f9; vertical-align:top; }
+  .num { text-align:right; font-variant-numeric:tabular-nums; }
+  .mono { font-family:ui-monospace,Consolas,monospace; font-size:10px; color:#4b5563; }
+  button { font-family:inherit; font-size:12.5px; font-weight:650; border:0; border-radius:8px; padding:9px 14px; background:var(--y); color:#332700; cursor:pointer; }
+  button.ghost { background:#fff; color:#374151; border:1px solid var(--line); }
+  button:disabled { opacity:.5; cursor:not-allowed; }
+  .bar { display:flex; gap:8px; align-items:center; margin-bottom:12px; flex-wrap:wrap; }
+  .pill { font-size:9.5px; padding:2px 7px; border-radius:999px; background:#eef2ff; color:#3730a3; white-space:nowrap; }
+  .pill.ok { background:#e8f8ef; color:#0f8a45; }
+  .pill.bad { background:#fdecec; color:#c0272d; }
+  .note { background:#fffdf5; border:1px solid #ffe9a8; border-radius:10px; padding:11px 14px; font-size:11.5px; color:#5c4a00; line-height:1.6; margin-top:10px; }
+  /* progress */
+  .prog { display:none; margin-bottom:14px; }
+  .prog.show { display:block; }
+  .track { height:14px; background:#eef0f6; border-radius:99px; overflow:hidden; margin:8px 0 6px; }
+  .fill { height:100%; width:0%; background:linear-gradient(90deg,#f59e0b,#f4b400); transition:width .4s ease; }
+  .prog-top { display:flex; justify-content:space-between; font-size:11.5px; color:#4b5563; }
+  .prog-q { font-size:11px; color:#6b7280; margin-top:4px; min-height:16px; }
+  .prog-meta { display:flex; justify-content:space-between; font-size:10.5px; color:#9aa1b1; margin-top:2px; }
+  .fill.aktif { background-image:linear-gradient(90deg,#f59e0b,#f4b400,#f59e0b); background-size:200% 100%;
+    animation:geser 1.2s linear infinite; }
+  @keyframes geser { from{background-position:0 0} to{background-position:-200% 0} }
+  /* flow */
+  .flow { display:flex; gap:6px; flex-wrap:wrap; margin-top:6px; }
+  .step { flex:1; min-width:110px; border:1px solid var(--line); border-radius:9px; padding:8px; font-size:9.5px;
+          color:#4b5563; background:#fcfcfe; text-align:center; position:relative; }
+  .step b { display:block; font-size:10px; color:#14161f; margin-bottom:2px; }
+  .step.on { border-color:#f4b400; background:#fffaf0; box-shadow:0 0 0 1px #f4b400 inset; }
+  .step.on b { color:#976f00; }
+  @media(max-width:1000px){ .grid{grid-template-columns:1fr} .kpi-row{grid-template-columns:1fr 1fr} }
+</style>
+</head>
+<body>
+<header>
+  <span class="logo"><img src="/img/jaenal.jpg" alt="JAENAL" style="height:30px;width:auto;display:block"></span>
+  <div><h1>EVALUASI AKURASI AI</h1><div class="sub" id="sub">30 pertanyaan uji vs jawaban acuan SQL</div></div>
+  <div class="spacer"></div>
+  <a href="/dashboard">Dashboard</a><a href="/dampak">Dampak</a>
+  <span id="userBadge"></span>
+</header>
+
+<div class="wrap">
+  <div class="kpi-row">
+    <div class="kpi blue"><span>Akurasi</span><strong id="kAkurasi">—</strong><small>jawaban cocok dengan acuan</small></div>
+    <div class="kpi"><span>Benar</span><strong id="kBenar">—</strong><small id="kBenarSub">—</small></div>
+    <div class="kpi amber"><span>Latensi rata-rata</span><strong id="kLatensi">—</strong><small>end-to-end per pertanyaan</small></div>
+    <div class="kpi violet"><span>Durasi total</span><strong id="kDurasi">—</strong><small id="kKasus">30 pertanyaan</small></div>
+  </div>
+
+  <div class="card prog" id="prog">
+    <h2>Sedang menjalankan pengujian</h2>
+    <div class="prog-top"><span id="progLabel">0 / 0</span><span id="progPersen">0%</span></div>
+    <div class="track"><div class="fill" id="progFill"></div></div>
+    <div class="prog-q" id="progQ">Menyiapkan…</div>
+    <div class="prog-meta"><span id="progFase">menyiapkan</span><span id="progWaktu">0,0 s</span></div>
+  </div>
+
+  <div class="grid">
+    <div class="card">
+      <h2>Hasil pengujian</h2>
+      <div id="chartDonut" style="display:flex;gap:18px;align-items:center">
+        <svg viewBox="0 0 140 140" width="140" height="140" id="donutSvg"></svg>
+        <div style="font-size:11.5px;line-height:2" id="donutLegend"></div>
+      </div>
+      <h2 style="margin-top:14px">Latensi per pertanyaan (ms)</h2>
+      <div id="chartLatensi"></div>
+    </div>
+    <div class="card">
+      <h2>Bagaimana AI bekerja</h2>
+      <div class="flow" id="flow">
+        <div class="step" data-i="0"><b>1. Pertanyaan</b>input uji</div>
+        <div class="step" data-i="1"><b>2. AI pahami</b>schema + intent</div>
+        <div class="step" data-i="2"><b>3. Susun SQL</b>model AI</div>
+        <div class="step" data-i="3"><b>4. Validasi</b>hanya SELECT</div>
+        <div class="step" data-i="4"><b>5. Eksekusi</b>database</div>
+        <div class="step" data-i="5"><b>6. Bandingkan</b>angka vs acuan</div>
+        <div class="step" data-i="6"><b>7. Hasil</b>cocok / tidak</div>
+      </div>
+      <div class="note">
+        Setiap pertanyaan dijalankan ke AI, lalu angka jawabannya dibandingkan dengan hasil SQL acuan
+        (toleransi 1%). Uji ini mengukur <b>akurasi, latensi, dan keandalan SQL</b> — bukti untuk
+        kriteria “AI 应用深度”.
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>Uji akurasi</h2>
+    <div class="bar">
+      <button id="btnJalan">Jalankan 6 pertanyaan</button>
+      <button id="btnSemua" class="ghost">Jalankan semua (30)</button>
+      <button id="btnReset" class="ghost">Reset hasil</button>
+      <span id="hint" style="font-size:11px;color:#9aa1b1"></span>
+    </div>
+    <table>
+      <thead><tr><th>Pertanyaan</th><th class="num">Acuan (SQL)</th><th class="num">Jawaban AI</th>
+        <th>Hasil</th><th class="num">Latensi</th><th>SQL AI</th></tr></thead>
+      <tbody id="tbody"><tr><td colspan="6" style="text-align:center;color:#9aa1b1;padding:20px">Belum ada hasil.</td></tr></tbody>
+    </table>
+  </div>
+</div>
+
+<script>
+  const $ = (s) => document.querySelector(s);
+  const num = (n) => Number(n || 0).toLocaleString("id-ID");
+  const fmtMs = (n) => Number(n) >= 2000 ? (Number(n) / 1000).toFixed(1).replace(".", ",") + " s" : num(n) + " ms";
+  const esc = (s) => String(s ?? "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+  let poll = null;
+
+  function donut(benar, salah) {
+    const total = benar + salah || 1;
+    const p = benar / total;
+    const r = 52, c = 2 * Math.PI * r;
+    $("#donutSvg").innerHTML = `
+      <circle cx="70" cy="70" r="${r}" fill="none" stroke="#eef0f6" stroke-width="18"/>
+      <circle cx="70" cy="70" r="${r}" fill="none" stroke="#16a34a" stroke-width="18"
+        stroke-dasharray="${(c * p).toFixed(1)} ${c.toFixed(1)}" stroke-linecap="round"
+        transform="rotate(-90 70 70)"/>
+      <text x="70" y="66" text-anchor="middle" font-size="20" font-weight="700" fill="#14161f">${Math.round(p * 100)}%</text>
+      <text x="70" y="84" text-anchor="middle" font-size="9" fill="#6b7280">akurasi</text>`;
+    $("#donutLegend").innerHTML = `
+      <div><span style="display:inline-block;width:9px;height:9px;border-radius:50%;background:#16a34a;margin-right:6px"></span>
+        Cocok <b>${benar}</b></div>
+      <div><span style="display:inline-block;width:9px;height:9px;border-radius:50%;background:#ef4444;margin-right:6px"></span>
+        Tidak cocok <b>${salah}</b></div>
+      <div style="color:#6b7280">Total <b>${benar + salah}</b> pertanyaan</div>`;
+  }
+
+  function grafikLatensi(rows) {
+    if (!rows.length) { $("#chartLatensi").innerHTML = '<div style="color:#9aa1b1;font-size:11px">Belum ada data.</div>'; return; }
+    const W = 560, H = 170, pad = 26;
+    const maks = Math.max(...rows.map((r) => r.latensi_ms), 1000);
+    const bw = (W - pad * 2) / rows.length;
+    let bars = "";
+    rows.forEach((r, i) => {
+      const h = Math.max(3, (r.latensi_ms / maks) * (H - pad - 18));
+      const x = pad + i * bw + bw * 0.15;
+      const warna = r.latensi_ms <= 10000 ? "#16a34a" : (r.latensi_ms <= 20000 ? "#d97706" : "#dc2626");
+      bars += `<rect x="${x.toFixed(1)}" y="${(H - pad - h).toFixed(1)}" width="${(bw * 0.7).toFixed(1)}"
+        height="${h.toFixed(1)}" rx="2" fill="${warna}"><title>${esc(r.kasus)}: ${num(r.latensi_ms)} ms</title></rect>`;
+    });
+    const label = `<text x="${pad}" y="12" font-size="9" fill="#9aa1b1">${num(maks)} ms</text>
+      <text x="${pad}" y="${H - 8}" font-size="8" fill="#9aa1b1">setiap batang = 1 pertanyaan</text>`;
+    $("#chartLatensi").innerHTML = `<svg viewBox="0 0 ${W} ${H}" style="width:100%;height:auto">${bars}${label}</svg>`;
+  }
+
+  async function muat() {
+    const d = await (await fetch("/api/evaluasi")).json();
+    const r = d.ringkasan || {};
+    $("#kAkurasi").textContent = (r.akurasi ?? 0) + "%";
+    $("#kBenar").textContent = `${num(r.benar)}/${num(r.dievaluasi)}`;
+    $("#kBenarSub").textContent = `dari ${num(r.total_kasus)} kasus`;
+    $("#kLatensi").textContent = fmtMs(r.latensi_rata_ms || 0);
+    const rows = d.baris || [];
+    const durasiTotal = rows.reduce((a, b) => a + (b.latensi_ms || 0), 0);
+    $("#kDurasi").textContent = fmtMs(durasiTotal);
+    $("#kKasus").textContent = `${num(r.total_kasus)} pertanyaan`;
+    $("#sub").textContent = r.dievaluasi
+      ? `Akurasi ${r.akurasi}% · ${num(r.dievaluasi)} kasus dievaluasi`
+      : "Belum dijalankan — klik tombol di bawah";
+
+    donut(r.benar || 0, (r.dievaluasi || 0) - (r.benar || 0));
+    grafikLatensi(rows.slice(0, 14).reverse());
+    $("#tbody").innerHTML = rows.length ? rows.map((x) => `<tr>
+      <td>${esc(x.pertanyaan)}</td>
+      <td class="num">${x.ekspektasi == null ? "—" : num(x.ekspektasi)}</td>
+      <td class="num">${x.hasil_ai == null ? "—" : num(x.hasil_ai)}</td>
+      <td>${x.benar ? '<span class="pill ok">cocok</span>' : '<span class="pill bad">tidak</span>'}</td>
+      <td class="num">${num(x.latensi_ms)} ms</td>
+      <td class="mono">${esc((x.sql_ai || "").slice(0, 60))}</td>
+    </tr>`).join("") : '<tr><td colspan="6" style="text-align:center;color:#9aa1b1;padding:20px">Belum ada hasil.</td></tr>';
+  }
+
+  let jobState = null, tick = null, pollTimer = null, kasusStart = 0;
+
+  const faseLabel = {
+    ai: "AI menyusun SQL…",
+    ulang: "mengulang (layanan sibuk)…",
+    bandingkan: "membandingkan angka…",
+    simpan: "menyimpan hasil…",
+    siap: "menyiapkan…",
+  };
+
+  function setFlow(i) {
+    document.querySelectorAll(".step").forEach((el) => el.classList.toggle("on", Number(el.dataset.i) === i));
+  }
+
+  function renderProgres() {
+    if (!jobState) return;
+    const now = Date.now() / 1000;
+    const selesai = jobState.selesai;
+    const dalam = selesai >= jobState.total ? 1 : Math.min(0.9, (now - kasusStart) / 18);
+    const persen = Math.min(99.9, ((selesai + dalam) / jobState.total) * 100);
+    $("#progFill").style.width = persen.toFixed(1) + "%";
+    $("#progLabel").textContent = `${selesai} / ${jobState.total} pertanyaan`;
+    $("#progPersen").textContent = Math.round(persen) + "% · " + jobState.benar + " benar";
+    $("#progQ").textContent = jobState.status === "selesai"
+      ? `Selesai dalam ${jobState.durasi} detik.`
+      : `Sedang memproses: ${jobState.sedang || "…"}`;
+    $("#progFase").textContent = jobState.status === "selesai"
+      ? "selesai" : (faseLabel[jobState.fase] || "memproses…");
+    const detik = jobState.status === "selesai" ? jobState.durasi : (now - jobState.mulaiLocal);
+    $("#progWaktu").textContent = Number(detik).toFixed(1).replace(".", ",") + " s";
+    setFlow(jobState.status === "selesai" ? 6 : Math.min(5, Math.floor(persen / 100 * 6)));
+  }
+
+  async function pantau(id) {
+    let d;
+    try {
+      d = await (await fetch("/api/evaluasi/progress?id=" + encodeURIComponent(id))).json();
+    } catch (err) {
+      $("#hint").textContent = "Koneksi ke server terputus — mencoba lagi…";
+      return;
+    }
+    if (!d.ok) { $("#hint").textContent = d.error || "Job hilang"; henti(); return; }
+    if (!jobState || d.selesai !== jobState.selesai) kasusStart = Date.now() / 1000;
+    jobState = Object.assign({}, d, {
+      mulaiLocal: jobState ? jobState.mulaiLocal : Date.now() / 1000 - (d.berjalan_detik || 0),
+    });
+    renderProgres();
+    if (d.status === "selesai") { henti(); muat().catch(() => {}); }
+  }
+
+  function mulaiProses(batas, kasus) {
+    if (pollTimer) clearInterval(pollTimer);
+    pollTimer = null;
+    $("#prog").classList.add("show");
+    $("#progFill").classList.add("aktif");
+    $("#btnJalan").disabled = true; $("#btnSemua").disabled = true;
+    $("#hint").textContent = "Menyiapkan…";
+    jobState = { total: batas, selesai: 0, benar: 0, status: "jalan", sedang: "",
+                 fase: "siap", mulaiLocal: Date.now() / 1000, durasi: null };
+    kasusStart = Date.now() / 1000;
+    renderProgres();
+    tick = setInterval(renderProgres, 200);
+    fetch("/api/evaluasi/jalankan", {
+      method: "POST", headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ batas, kasus }),
+    }).then((r) => r.json()).then((d) => {
+      if (!d.ok) { $("#hint").textContent = d.error || "Gagal"; henti(); return; }
+      jobState.total = d.total;
+      $("#hint").textContent = "Berjalan di latar belakang…";
+      pollTimer = setInterval(() => pantau(d.job), 1200);
+      pantau(d.job);
+    }).catch((err) => {
+      $("#hint").textContent = "Gagal memulai: " + err.message;
+      henti();
+    });
+  }
+
+  function henti() {
+    if (tick) clearInterval(tick);
+    if (pollTimer) clearInterval(pollTimer);
+    tick = null; pollTimer = null;
+    $("#progFill").classList.remove("aktif");
+    $("#btnJalan").disabled = false; $("#btnSemua").disabled = false;
+    setTimeout(() => $("#prog").classList.remove("show"), 2500);
+  }
+
+  $("#btnJalan").addEventListener("click", () => mulaiProses(6));
+  $("#btnSemua").addEventListener("click", () => mulaiProses(30));
+  $("#btnReset").addEventListener("click", async () => {
+    if (!confirm("Hapus semua hasil evaluasi?")) return;
+    await fetch("/api/evaluasi/reset", { method: "POST" });
+    muat();
+  });
+
+  muat().catch((e) => {
+    document.querySelector("#hint").textContent = "Gagal memuat hasil: " + e.message;
+  });
+</script>
+<script src="/i18n-dict.js?v=7"></script>
+<script src="/i18n-add.js?v=1"></script>
+<script src="/i18n.js?v=7"></script>
+<script src="/auth-ui.js"></script>
+</body>
+</html>

@@ -1,0 +1,353 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Perbandingan Quotation · Asisten Data</title>
+<style>
+  :root { --bg:#f5f6fa; --card:#fff; --line:#e6e8f0; --ink:#14161f; --muted:#6b7280; --y:#f4b400; }
+  * { box-sizing:border-box; }
+  body { margin:0; font-family:"Inter","Segoe UI",system-ui,sans-serif; background:var(--bg); color:var(--ink); }
+  header { display:flex; align-items:center; gap:12px; padding:13px 20px; background:#14161f; color:#fff; }
+  .logo { background:var(--y); color:#2b2200; font-weight:800; padding:3px 10px; border-radius:7px; }
+  header h1 { font-size:15px; margin:0; font-weight:650; }
+  header .sub { font-size:11.5px; color:#9aa1b1; }
+  header .spacer { flex:1; }
+  header a { color:#dfe3ee; text-decoration:none; font-size:12px; border:1px solid #2b3040; padding:6px 10px; border-radius:8px; }
+  .wrap { max-width:1150px; margin:0 auto; padding:18px 18px 50px; }
+  .card { background:var(--card); border:1px solid var(--line); border-radius:13px; padding:15px 17px; margin-bottom:13px; }
+  .card h2 { font-size:13.5px; margin:0 0 4px; }
+  .card .hint { font-size:11.5px; color:var(--muted); margin:0 0 11px; }
+  .filters { display:flex; gap:8px; flex-wrap:wrap; align-items:center; }
+  select, input { font-family:inherit; font-size:12.5px; border:1px solid var(--line); border-radius:8px; padding:8px 10px; background:#fcfcfe; }
+  button { font-family:inherit; font-size:12.5px; font-weight:650; border:0; border-radius:8px; padding:8px 14px; background:var(--y); color:#332700; cursor:pointer; }
+  table { width:100%; border-collapse:collapse; font-size:12px; }
+  th { text-align:left; font-size:10px; color:#9aa1b1; text-transform:uppercase; padding:7px 6px; border-bottom:1px solid var(--line); }
+  td { padding:7px 6px; border-bottom:1px solid #f1f3f9; }
+  .num { text-align:right; font-variant-numeric:tabular-nums; }
+  .cheap td { background:#f2fdf6; }
+  .badge { font-size:10px; padding:2px 7px; border-radius:999px; background:#e8f8ef; color:#0f8a45; font-weight:650; }
+  .muted { color:var(--muted); }
+  .grid2 { display:grid; grid-template-columns:1fr 1fr; gap:10px; }
+  .empty { padding:20px; text-align:center; color:var(--muted); font-size:12.5px; }
+  @media(max-width:800px){ .grid2{grid-template-columns:1fr} }
+</style>
+  <link rel="stylesheet" href="/theme.css?v=1" />
+</head>
+<body>
+<header>
+  <span class="logo"><img src="/img/jaenal.jpg" alt="JAENAL" style="height:30px;width:auto;display:block"></span>
+  <div>
+    <h1>Perbandingan Quotation Vendor</h1>
+    <div class="sub" id="sub">Bandingkan SPH untuk produksi &amp; maintenance</div>
+  </div>
+  <div class="spacer"></div>
+  <a href="/dashboard">Dashboard</a>
+  <a href="/gudang">Gudang</a>
+  <a href="/portal">Portal Area</a>
+</header>
+
+<div class="wrap">
+  <div class="card" id="panelPengajuan" style="display:none;border-color:#f4b400">
+    <h2 id="ppJudul">Quotation untuk pengajuan</h2>
+    <p class="hint" id="ppInfo">—</p>
+    <div id="slots" style="display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:10px">
+      <div class="slot" style="border:1px solid #e6e8f0;border-radius:10px;padding:9px 11px;background:#fafbfe">
+        <b style="font-size:12px">Vendor 1</b>
+        <input type="file" id="file1" accept="application/pdf" style="width:100%;margin-top:5px" />
+        <input id="vendor1" placeholder="Nama vendor (opsional)" style="width:100%;margin-top:5px" />
+      </div>
+      <div class="slot" style="border:1px solid #e6e8f0;border-radius:10px;padding:9px 11px;background:#fafbfe">
+        <b style="font-size:12px">Vendor 2</b>
+        <input type="file" id="file2" accept="application/pdf" style="width:100%;margin-top:5px" />
+        <input id="vendor2" placeholder="Nama vendor (opsional)" style="width:100%;margin-top:5px" />
+      </div>
+      <div class="slot" style="border:1px solid #e6e8f0;border-radius:10px;padding:9px 11px;background:#fafbfe">
+        <b style="font-size:12px">Vendor 3</b>
+        <input type="file" id="file3" accept="application/pdf" style="width:100%;margin-top:5px" />
+        <input id="vendor3" placeholder="Nama vendor (opsional)" style="width:100%;margin-top:5px" />
+      </div>
+    </div>
+    <div class="filters" style="margin-bottom:10px">
+      <button id="btnUpload">Analisis PDF</button>
+      <button class="ghost" id="btnUlang" style="background:#fff;border:1px solid #e6e8f0">Analisis ulang file tersimpan</button>
+      <span class="muted" style="font-size:11.5px">Isi minimal satu slot. Kosongkan slot
+        yang tidak ada penawaran.</span>
+    </div>
+    <div id="uploadStatus"></div>
+    <table>
+      <thead><tr><th>Vendor</th><th>File</th><th class="num">Total</th><th class="num">Item</th>
+        <th class="num">vs Estimasi</th><th>Status</th><th></th></tr></thead>
+      <tbody id="tbodyQuote"><tr><td colspan="7" class="empty">Belum ada quotation.</td></tr></tbody>
+    </table>
+    <div id="poInfo" style="margin-top:10px"></div>
+  </div>
+
+  <div class="card">
+    <h2>Rekomendasi vendor termurah</h2>
+    <p class="hint">Diambil dari master harga vendor (penawaran yang sudah masuk).</p>
+    <div id="rekomendasi"><div class="empty">Memuat…</div></div>
+  </div>
+
+  <div class="card">
+    <h2>Perbandingan harga per material</h2>
+    <div class="filters" style="margin-bottom:10px">
+      <select id="fKategori"><option value="">Semua kategori</option></select>
+      <button id="btnFilter">Terapkan</button>
+    </div>
+    <table>
+      <thead><tr><th>Kategori</th><th>Material</th><th>Vendor</th><th class="num">Harga</th><th>Satuan</th><th></th></tr></thead>
+      <tbody id="tbodyVendor"><tr><td colspan="6" class="empty">Memuat…</td></tr></tbody>
+    </table>
+  </div>
+
+  <div class="card">
+    <h2>Tambah quotation / SPH</h2>
+    <div class="grid2">
+      <div><input id="qMaterial" placeholder="Material (mis. Showcase 1200)" style="width:100%" /></div>
+      <div><input id="qVendor" placeholder="Nama vendor" style="width:100%" /></div>
+      <div><input id="qQty" type="number" min="1" value="1" placeholder="Qty" style="width:100%" /></div>
+      <div><input id="qHarga" type="number" min="0" placeholder="Harga satuan (Rp)" style="width:100%" /></div>
+      <div><input id="qStore" placeholder="Store code (opsional)" style="width:100%" /></div>
+      <div>
+        <select id="qJenis" style="width:100%">
+          <option value="produksi">Produksi baru</option>
+          <option value="maintenance">Maintenance</option>
+        </select>
+      </div>
+    </div>
+    <div style="margin-top:8px"><input id="qCatatan" placeholder="Catatan (opsional)" style="width:100%" /></div>
+    <div style="margin-top:10px"><button id="btnSimpan">Simpan quotation</button></div>
+    <div id="hasilSimpan"></div>
+  </div>
+
+  <div class="card">
+    <h2>Quotation tersimpan</h2>
+    <table>
+      <thead><tr><th>Tanggal</th><th>Material</th><th>Vendor</th><th>Jenis</th><th class="num">Qty</th><th class="num">Harga</th><th class="num">Total</th></tr></thead>
+      <tbody id="tbodyTersimpan"></tbody>
+    </table>
+  </div>
+</div>
+
+<script>
+  const $ = (s) => document.querySelector(s);
+  const rp = (n) => "Rp " + Number(n || 0).toLocaleString("id-ID");
+
+  async function muat() {
+    const kat = $("#fKategori").value;
+    const d = await (await fetch("/api/quotation?material=" + encodeURIComponent(kat))).json();
+    isiKategori(d.kategori || []);
+
+    const per = {};
+    (d.vendor || []).forEach((v) => {
+      const k = v.kategori;
+      if (!per[k] || v.harga < per[k].harga) per[k] = v;
+    });
+
+    $("#rekomendasi").innerHTML = Object.values(per).length
+      ? `<div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:9px">` +
+        Object.values(per).map((v) => `<div style="border:1px solid #e6e8f0;border-radius:10px;padding:9px 11px;background:#fafbfe">
+            <div style="font-size:10.5px;color:#6b7280">${v.kategori}</div>
+            <div style="font-size:12.5px;font-weight:650;margin:2px 0">${v.vendor}</div>
+            <div style="font-size:11.5px">${rp(v.harga)} <span class="muted">/ ${v.unit || "unit"}</span></div>
+          </div>`).join("") + `</div>`
+      : '<div class="empty">Belum ada data vendor.</div>';
+
+    const data = d.vendor || [];
+    $("#tbodyVendor").innerHTML = data.length
+      ? data.map((v) => {
+          const termurah = per[v.kategori] && per[v.kategori].vendor === v.vendor && per[v.kategori].harga === v.harga;
+          return `<tr class="${termurah ? "cheap" : ""}">
+            <td>${v.kategori}</td><td>${v.material}</td><td>${v.vendor}</td>
+            <td class="num">${rp(v.harga)}</td><td>${v.unit || ""}</td>
+            <td>${termurah ? '<span class="badge">Termurah</span>' : ""}</td></tr>`;
+        }).join("")
+      : '<tr><td colspan="6" class="empty">Tidak ada data.</td></tr>';
+
+    $("#tbodyTersimpan").innerHTML = (d.tersimpan || []).length
+      ? d.tersimpan.map((q) => `<tr>
+          <td>${(q.tanggal || "").slice(0, 10)}</td><td>${q.material}</td><td>${q.vendor}</td>
+          <td>${q.jenis}</td><td class="num">${q.qty}</td>
+          <td class="num">${rp(q.harga_satuan)}</td><td class="num">${rp(q.total)}</td></tr>`).join("")
+      : '<tr><td colspan="7" class="empty">Belum ada quotation tersimpan.</td></tr>';
+  }
+
+  function isiKategori(list) {
+    const sel = $("#fKategori");
+    if (sel.options.length > 1) return;
+    list.forEach((k) => {
+      const o = document.createElement("option");
+      o.value = k; o.textContent = k; sel.appendChild(o);
+    });
+  }
+
+  $("#btnFilter").addEventListener("click", muat);
+
+  $("#btnSimpan").addEventListener("click", async () => {
+    const body = {
+      material: $("#qMaterial").value.trim(),
+      vendor: $("#qVendor").value.trim(),
+      qty: Number($("#qQty").value || 1),
+      harga_satuan: Number($("#qHarga").value || 0),
+      store_code: $("#qStore").value.trim(),
+      jenis: $("#qJenis").value,
+      catatan: $("#qCatatan").value.trim(),
+    };
+    if (!body.material || !body.vendor) {
+      $("#hasilSimpan").innerHTML = '<div class="empty" style="color:#c0272d">Material dan vendor wajib diisi.</div>';
+      return;
+    }
+    const d = await (await fetch("/api/quotation", {
+      method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body),
+    })).json();
+    $("#hasilSimpan").innerHTML = d.ok
+      ? `<div class="empty" style="color:#0f8a45">✓ Tersimpan · total ${rp(d.total)}</div>`
+      : `<div class="empty" style="color:#c0272d">${d.error}</div>`;
+    if (d.ok) { $("#qMaterial").value = ""; $("#qVendor").value = ""; $("#qHarga").value = ""; muat(); }
+  });
+
+  const pid = Number(new URLSearchParams(location.search).get("pengajuan") || 0);
+  if (pid) {
+    $("#panelPengajuan").style.display = "block";
+    muatPengajuan(pid);
+  }
+
+  async function muatPengajuan(id) {
+    const d = await (await fetch("/api/quotation/pengajuan?id=" + id)).json();
+    if (!d.ok) return;
+    const p = d.pengajuan;
+    $("#ppJudul").textContent = `Quotation untuk pengajuan #${p.id} · ${p.store_name || ""}`;
+    $("#ppInfo").innerHTML = `Kategori <b>${p.kategori || "-"}</b> · qty <b>${p.qty}</b> ·
+      estimasi <b>${rp(p.estimasi_biaya)}</b> · status <b>${p.status}</b>`;
+    const termurah = d.termurah_id;
+    $("#tbodyQuote").innerHTML = (d.quotes || []).length
+      ? d.quotes.map((q) => {
+          const sel = d.estimasi ? ((q.total - d.estimasi) / d.estimasi * 100) : null;
+          const beda = sel === null ? "—" : (sel >= 0 ? "+" : "") + sel.toFixed(1) + "%";
+          const warna = sel === null ? "#6b7280" : sel > 0 ? "#c0272d" : "#0f8a45";
+          const bolehPilih = q.total > 0 && q.status !== "dipilih";
+          return `<tr class="${q.id === termurah && q.total > 0 ? "cheap" : ""}">
+            <td><b>${q.vendor}</b>
+              <a href="#" data-vendor="${q.id}" style="font-size:10.5px;color:#6b7280;margin-left:6px">ubah</a></td>
+            <td class="muted">${q.file_name || "-"}</td>
+            <td class="num">${q.total > 0
+              ? rp(q.total)
+              : `<input type="number" min="1000" step="1000" placeholder="isi nominal"
+                   data-total="${q.id}" style="width:130px" />`}</td>
+            <td class="num">${(JSON.parse(q.items || "[]")).length}</td>
+            <td class="num" style="color:${warna}">${beda}</td>
+            <td>${q.status}${q.id === termurah && q.total > 0 ? ' <span class="badge">Termurah</span>' : ""}</td>
+            <td style="display:flex;gap:6px;flex-wrap:wrap">
+              ${q.total > 0 ? "" : `<button data-simpan="${q.id}">Simpan nominal</button>`}
+              ${bolehPilih ? `<button data-pilih="${q.id}">Pilih &amp; buat PO</button>` : ""}
+              <button data-hapus="${q.id}" style="background:#fdecec;color:#c0272d">Hapus</button>
+            </td>
+          </tr>`;
+        }).join("")
+      : '<tr><td colspan="7" class="empty">Belum ada quotation. Unggah PDF vendor.</td></tr>';
+    $("#tbodyQuote").querySelectorAll("button[data-pilih]").forEach((b) =>
+      b.addEventListener("click", () => pilih(b.dataset.pilih)));
+    $("#tbodyQuote").querySelectorAll("a[data-vendor]").forEach((a) =>
+      a.addEventListener("click", async (e) => {
+        e.preventDefault();
+        const id = Number(a.dataset.vendor);
+        const baru = prompt("Nama vendor / supplier:");
+        if (!baru) return;
+        const r = await (await fetch("/api/quotation/ubah", {
+          method: "POST", headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ id, vendor: baru.trim() }),
+        })).json();
+        if (!r.ok) { alert(r.error || "Gagal"); return; }
+        muatPengajuan(pid);
+      }));
+    $("#tbodyQuote").querySelectorAll("button[data-simpan]").forEach((b) =>
+      b.addEventListener("click", async () => {
+        const id = b.dataset.simpan;
+        const input = document.querySelector(`input[data-total="${id}"]`);
+        const total = Number(input.value);
+        if (!total || total < 1000) { alert("Isi nominal yang benar."); return; }
+        const r = await (await fetch("/api/quotation/ubah", {
+          method: "POST", headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ id: Number(id), total }),
+        })).json();
+        if (!r.ok) { alert(r.error || "Gagal"); return; }
+        muatPengajuan(pid);
+      }));
+    $("#tbodyQuote").querySelectorAll("button[data-hapus]").forEach((b) =>
+      b.addEventListener("click", async () => {
+        if (!confirm("Hapus quotation ini?")) return;
+        await fetch("/api/quotation/hapus", {
+          method: "POST", headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ id: Number(b.dataset.hapus) }),
+        });
+        muatPengajuan(pid);
+      }));
+    $("#poInfo").innerHTML = d.po
+      ? `<div class="badge">PO ${d.po.nomor}</div> <a href="/po/${d.po.id}" target="_blank">Lihat / cetak PO →</a>`
+      : "";
+  }
+
+  async function pilih(id) {
+    if (!confirm("Pilih quotation ini dan buat PO otomatis?")) return;
+    const d = await (await fetch("/api/quotation/pilih", {
+      method: "POST", headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ id: Number(id) }),
+    })).json();
+    if (!d.ok) { alert(d.error || "Gagal"); return; }
+    alert(`PO ${d.nomor} dibuat. Total ${rp(d.total)}.`);
+    muatPengajuan(pid);
+  }
+
+  $("#btnUpload").addEventListener("click", async () => {
+    const files = [];
+    for (const n of [1, 2, 3]) {
+      const input = document.getElementById("file" + n);
+      const vendor = document.getElementById("vendor" + n).value.trim();
+      if (!input.files.length) continue;
+      const f = input.files[0];
+      const data = await new Promise((res) => {
+        const r = new FileReader();
+        r.onload = () => res(r.result);
+        r.readAsDataURL(f);
+      });
+      files.push({ name: f.name, data, vendor });
+    }
+    if (!files.length) { $("#uploadStatus").textContent = "Pilih minimal satu file PDF."; return; }
+    $("#uploadStatus").textContent = "Menganalisis PDF…";
+    const d = await (await fetch("/api/quotation/upload", {
+      method: "POST", headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ pengajuan_id: pid, files }),
+    })).json();
+    if (!d.ok) { $("#uploadStatus").textContent = d.error || "Gagal"; return; }
+    const ok = d.hasil.filter((h) => h.ok);
+    $("#uploadStatus").innerHTML = ok.map((h) =>
+      `✓ ${h.file} → ${h.vendor} · ${h.total > 0 ? rp(h.total) : "nominal belum terbaca — isi manual"}`)
+      .join("<br>") || "Tidak ada yang terbaca.";
+    [1, 2, 3].forEach((n) => {
+      document.getElementById("file" + n).value = "";
+      document.getElementById("vendor" + n).value = "";
+    });
+    muatPengajuan(pid);
+  });
+
+  $("#btnUlang").addEventListener("click", async () => {
+    $("#uploadStatus").textContent = "Membaca ulang file tersimpan…";
+    const d = await (await fetch("/api/quotation/ulang", {
+      method: "POST", headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ pengajuan_id: pid }),
+    })).json();
+    if (!d.ok) { $("#uploadStatus").textContent = d.error || "Gagal"; return; }
+    $("#uploadStatus").innerHTML = (d.diperbarui || []).length
+      ? d.diperbarui.map((h) => `✓ ${h.vendor} · ${rp(h.total)}`).join("<br>")
+      : "Tidak ada yang bisa dibaca ulang — isi nominal manual.";
+    muatPengajuan(pid);
+  });
+
+  muat();
+</script>
+<script src="/i18n-dict.js?v=7"></script>
+<script src="/i18n-add.js?v=1"></script>
+<script src="/i18n.js?v=7"></script>
+</body>
+</html>

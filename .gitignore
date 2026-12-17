@@ -1,0 +1,34 @@
+# kunci rahasia & konfigurasi lokal
+.env
+config.json
+
+# database dan data operasional (jangan dipublikasikan)
+data/*
+!data/.gitkeep
+!data/README.md
+!data/templates/
+!data/templates/agreement_template.docx
+
+# file upload / hasil generate
+laporan/
+*.log
+data/_tmp/
+data/agreement/
+data/foto/
+
+# aset besar / tool lokal
+cloudflared.exe
+*.exe
+*.zip
+
+# python
+__pycache__/
+*.pyc
+.venv/
+venv/
+
+# OS / editor
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/

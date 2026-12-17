@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Galeri Audit Foto</title>
+<style>
+  :root { --bg:#f5f6fa; --card:#fff; --line:#e6e8f0; --ink:#14161f; --muted:#6b7280; --y:#f4b400; }
+  * { box-sizing:border-box; }
+  body { margin:0; background:var(--bg); color:var(--ink); font-family:"Inter","Segoe UI",system-ui,sans-serif; }
+  header { display:flex; align-items:center; gap:12px; padding:13px 20px; background:#14161f; color:#fff; flex-wrap:wrap; }
+  .logo { background:var(--y); color:#2b2200; font-weight:800; padding:3px 10px; border-radius:7px; }
+  header h1 { font-size:15px; margin:0; }
+  header .sub { font-size:11.5px; color:#9aa1b1; }
+  header .spacer { flex:1; }
+  header a { color:#dfe3ee; text-decoration:none; font-size:12px; border:1px solid #2b3040; padding:6px 10px; border-radius:8px; }
+  .wrap { max-width:1200px; margin:0 auto; padding:16px 18px 40px; }
+  .bar { display:flex; gap:8px; flex-wrap:wrap; margin-bottom:14px; }
+  input, select, button { font-family:inherit; font-size:12.5px; border:1px solid var(--line); border-radius:8px; padding:9px 11px; background:#fff; }
+  input[type=search] { flex:1; min-width:220px; }
+  button { background:var(--y); border-color:var(--y); font-weight:650; color:#332700; cursor:pointer; }
+  .grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(240px,1fr)); gap:12px; }
+  .card { background:var(--card); border:1px solid var(--line); border-radius:12px; overflow:hidden; }
+  .fotos { display:flex; gap:2px; background:#eef0f6; }
+  .fotos img { width:100%; height:120px; object-fit:cover; cursor:zoom-in; }
+  .meta { padding:9px 11px; font-size:11.5px; }
+  .meta b { font-size:12.5px; }
+  .pill { font-size:9.5px; padding:2px 7px; border-radius:999px; background:#f1f3f9; color:#4b5563; }
+  .pill.good { background:#e8f8ef; color:#0f8a45; }
+  .pill.warn { background:#fff6dd; color:#a67c00; }
+  .pill.bad { background:#fdecec; color:#c0272d; }
+  .empty { padding:30px; text-align:center; color:var(--muted); font-size:13px; }
+  .modal { position:fixed; inset:0; background:rgba(10,14,24,.85); display:none; align-items:center; justify-content:center; z-index:99; padding:20px; }
+  .modal.show { display:flex; }
+  .modal img { max-width:92vw; max-height:88vh; border-radius:8px; }
+</style>
+  <link rel="stylesheet" href="/theme.css?v=1" />
+</head>
+<body>
+<header>
+  <span class="logo"><img src="/img/jaenal.jpg" alt="JAENAL" style="height:30px;width:auto;display:block"></span>
+  <div>
+    <h1>Galeri Audit Foto</h1>
+    <div class="sub" id="sub">Memuat…</div>
+  </div>
+  <div class="spacer"></div>
+  <a href="/dashboard">Dashboard</a>
+  <a href="/portal">Portal Area</a>
+  <span id="userBadge"></span>
+</header>
+
+<div class="wrap">
+  <div class="bar">
+    <input id="q" type="search" placeholder="Cari store code…" />
+    <select id="limit">
+      <option value="30">30 terbaru</option>
+      <option value="60" selected>60 terbaru</option>
+      <option value="120">120 terbaru</option>
+    </select>
+    <button id="btnCari">Cari</button>
+  </div>
+  <div class="grid" id="grid"><div class="empty">Memuat…</div></div>
+</div>
+
+<div class="modal" id="modal"><img id="modalImg" alt="foto audit" /></div>
+
+<script>
+  const $ = (s) => document.querySelector(s);
+  const esc = (s) => String(s ?? "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+
+  async function muat() {
+    const p = new URLSearchParams();
+    if ($("#q").value.trim()) p.set("store", $("#q").value.trim());
+    p.set("limit", $("#limit").value);
+    const d = await (await fetch("/api/audit/list?" + p.toString())).json();
+    const rows = d.baris || [];
+    $("#sub").textContent = `${rows.length} audit ditampilkan`;
+    if (!rows.length) { $("#grid").innerHTML = '<div class="empty">Belum ada audit foto.</div>'; return; }
+
+    $("#grid").innerHTML = rows.map((r) => {
+      const kelas = r.skor >= 85 ? "good" : r.skor >= 60 ? "warn" : "bad";
+      const fotos = (r.foto || []).slice(0, 3).map((u) =>
+        `<img src="${u}" loading="lazy" onclick="buka('${u}')" alt="foto" />`).join("")
+        || '<div style="height:120px;display:flex;align-items:center;justify-content:center;width:100%;color:#9aa1b1;font-size:11px">tanpa foto</div>';
+      return `<div class="card">
+        <div class="fotos">${fotos}</div>
+        <div class="meta">
+          <b>${esc(r.store_code || "tanpa toko")}</b>
+          <span class="pill ${kelas}">${r.skor}</span>
+          <div style="color:#6b7280;margin-top:3px">${esc(r.tipe || "")} · ${(r.dibuat || "").slice(0, 16).replace("T", " ")}</div>
+        </div></div>`;
+    }).join("");
+  }
+
+  function buka(url) {
+    $("#modalImg").src = url;
+    $("#modal").classList.add("show");
+  }
+  $("#modal").addEventListener("click", () => $("#modal").classList.remove("show"));
+  $("#btnCari").addEventListener("click", muat);
+  $("#q").addEventListener("keydown", (e) => { if (e.key === "Enter") muat(); });
+  $("#limit").addEventListener("change", muat);
+  muat();
+</script>
+<script src="/i18n-dict.js?v=7"></script>
+<script src="/i18n-add.js?v=1"></script>
+<script src="/i18n.js?v=7"></script>
+<script src="/auth-ui.js"></script>
+</body>
+</html>

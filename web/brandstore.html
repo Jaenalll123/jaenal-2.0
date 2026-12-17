@@ -1,0 +1,564 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Brand Store Intelligence · JAENAL 2.0</title>
+<link rel="stylesheet" href="/style.css">
+<link rel="stylesheet" href="/auth-ui.css">
+<style>
+  :root { --bg:#0a0f1c; --card:#121a2b; --card2:#162034; --line:#22304a; --muted:#8ea0bb;
+          --text:#e9eef8; --yellow:#f4b400; --green:#22c55e; --red:#ef4444; --cyan:#38bdf8; }
+  body { background:var(--bg); color:var(--text); margin:0; font-family:"Segoe UI",system-ui,sans-serif; }
+  .top { display:flex; align-items:center; gap:14px; padding:14px 24px; background:#0b1220;
+         border-bottom:1px solid var(--line); position:sticky; top:0; z-index:20; }
+  .brand { font-weight:800; color:var(--yellow); letter-spacing:.5px; }
+  .top h1 { font-size:16px; margin:0; font-weight:600; }
+  .top .sub { font-size:11px; color:var(--muted); }
+  .spacer { flex:1; }
+  .btn { background:var(--card2); color:var(--text); border:1px solid var(--line); padding:8px 12px;
+         border-radius:8px; font-size:12px; cursor:pointer; text-decoration:none; }
+  .btn:hover { border-color:var(--yellow); }
+  .btn.primary { background:var(--yellow); color:#111; border-color:var(--yellow); font-weight:700; }
+  .wrap { max-width:1440px; margin:0 auto; padding:18px 24px 60px; }
+  .kontrol { display:flex; align-items:center; gap:10px; margin:0 0 12px; font-size:12px; color:var(--muted); }
+  .kontrol select, .kontrol input { background:#0e1626; color:var(--text); border:1px solid var(--line);
+        border-radius:8px; padding:7px 9px; font-size:12px; }
+  .kontrol .ket { color:#5c6d88; }
+  .searchbox { position:relative; max-width:520px; margin-bottom:14px; }
+  .searchbox input { width:100%; padding:11px 14px; border-radius:10px; border:1px solid var(--line);
+                     background:var(--card); color:var(--text); font-size:13px; }
+  .hasil { position:absolute; top:46px; left:0; right:0; background:var(--card2); border:1px solid var(--line);
+           border-radius:10px; overflow:hidden; z-index:30; display:none; max-height:300px; overflow-y:auto; }
+  .hasil div { padding:9px 12px; cursor:pointer; font-size:12px; border-bottom:1px solid #1d2942; }
+  .hasil div:hover { background:#1c2942; }
+  .hasil small { color:var(--muted); }
+  .grid { display:grid; gap:14px; }
+  .kpi { display:grid; grid-template-columns:repeat(6,1fr); gap:12px; margin:14px 0; }
+  .kartu { background:var(--card); border:1px solid var(--line); border-radius:14px; padding:14px 16px; }
+  .kartu .lbl { font-size:10px; letter-spacing:.7px; color:var(--muted); text-transform:uppercase; }
+  .kartu .val { font-size:24px; font-weight:800; margin-top:6px; }
+  .kartu .sub { font-size:10.5px; color:var(--muted); margin-top:4px; }
+  .up { color:var(--green); } .down { color:var(--red); }
+  .dua { display:grid; grid-template-columns:1.6fr 1fr; gap:14px; }
+  .tiga { display:grid; grid-template-columns:1.2fr 1fr 1fr; gap:14px; margin-top:14px; }
+  h3 { font-size:12px; letter-spacing:.6px; text-transform:uppercase; color:var(--muted); margin:0 0 10px; }
+  .toko-head { display:flex; align-items:center; gap:16px; }
+  .toko-head h2 { margin:0; font-size:20px; }
+  .pill { font-size:10px; padding:3px 8px; border-radius:20px; border:1px solid var(--line); color:var(--muted); }
+  .ring { width:86px; height:86px; border-radius:50%; display:grid; place-items:center;
+          background:conic-gradient(var(--yellow) calc(var(--v)*1%), #1c2740 0); }
+  .ring span { width:66px; height:66px; border-radius:50%; background:var(--card); display:grid; place-items:center;
+               font-weight:800; font-size:19px; }
+  table { width:100%; border-collapse:collapse; font-size:11.5px; }
+  th { text-align:left; color:var(--muted); font-weight:500; padding:6px 8px; border-bottom:1px solid var(--line); }
+  td { padding:7px 8px; border-bottom:1px solid #1b2740; }
+  .num { text-align:right; font-variant-numeric:tabular-nums; }
+  .bar { height:6px; background:#1c2740; border-radius:5px; overflow:hidden; }
+  .bar i { display:block; height:100%; background:var(--yellow); }
+  .chip { font-size:9.5px; padding:2px 7px; border-radius:10px; background:#1c2740; color:var(--muted); }
+  .chip.ada { background:#14351f; color:#4ade80; } .chip.tidak { background:#3a1620; color:#f87171; }
+  .chip.tidak_standar { background:#3a2f14; color:#fbbf24; }
+  .tren { display:flex; align-items:flex-end; gap:10px; height:150px; padding-top:6px; }
+  .tren div { flex:1; display:flex; flex-direction:column; justify-content:flex-end; align-items:center; gap:5px; }
+  .tren i { display:block; width:100%; max-width:46px; background:linear-gradient(180deg,#f4b400,#f4b40088);
+            border-radius:5px 5px 0 0; min-height:3px; }
+  .tren small { font-size:9px; color:var(--muted); }
+  .tren b { font-size:10px; }
+  .donut { display:flex; gap:16px; align-items:center; }
+  .donut svg { width:150px; height:150px; transform:rotate(-90deg); }
+  .leg { font-size:10.5px; color:var(--muted); line-height:1.9; }
+  .leg i { display:inline-block; width:9px; height:9px; border-radius:2px; margin-right:6px; }
+  .form { display:grid; gap:10px; }
+  .form label { font-size:10.5px; color:var(--muted); display:block; margin-bottom:4px; }
+  .form input, .form select, .form textarea { width:100%; background:#0e1626; border:1px solid var(--line);
+        color:var(--text); border-radius:8px; padding:8px 10px; font-size:12px; }
+  .form .row2 { display:grid; grid-template-columns:1fr 1fr; gap:10px; }
+  .cek-item { display:grid; grid-template-columns:1fr auto; gap:8px; align-items:center;
+              padding:7px 0; border-bottom:1px solid #1b2740; font-size:11.5px; }
+  .cek-item select { width:118px; background:#0e1626; color:var(--text); border:1px solid var(--line);
+                     border-radius:6px; padding:5px; font-size:11px; }
+  .foto { display:flex; gap:8px; flex-wrap:wrap; margin-top:8px; }
+  .foto a, .foto img { width:64px; height:64px; border-radius:8px; object-fit:cover; border:1px solid var(--line); }
+  .thumb-wrap { position:relative; display:inline-block; }
+  .thumb-wrap button { position:absolute; top:-6px; right:-6px; width:18px; height:18px; border-radius:50%;
+    border:0; background:#b42318; color:#fff; font-size:11px; line-height:1; cursor:pointer; }
+  .toast { position:fixed; bottom:20px; left:50%; transform:translateX(-50%); background:#162034;
+           border:1px solid var(--line); padding:10px 16px; border-radius:10px; font-size:12px; display:none; z-index:50; }
+  @media (max-width:1100px) { .kpi{grid-template-columns:repeat(3,1fr)} .dua,.tiga{grid-template-columns:1fr} }
+</style>
+</head>
+<body>
+<div class="top">
+  <span class="brand"><img src="/img/jaenal.jpg" alt="JAENAL" style="height:30px;width:auto;display:block"></span>
+  <div><h1>Brand Store Intelligence</h1><div class="sub">Analisis toko · planogram · pembaruan data</div></div>
+  <div class="spacer"></div>
+  <a class="btn" href="/dashboard">← Dashboard</a>
+  <a class="btn" href="/posm">POSM</a>
+  <a class="btn" href="/kv">KV</a>
+  <button class="btn" id="muatUlang" title="Baca ulang 3 file Excel sumber">⟳ Muat ulang Excel</button>
+</div>
+
+<div class="wrap">
+  <div class="searchbox">
+    <input id="cari" placeholder="Cari toko: kode, nama, atau istilah (gancit, roxy, ambass, bebas…)" autocomplete="off">
+    <div class="hasil" id="hasil"></div>
+  </div>
+
+  <div class="kontrol">
+    <span>Rentang analisis</span>
+    <select id="rentang">
+      <option value="1">1 bulan</option>
+      <option value="3" selected>3 bulan</option>
+      <option value="6">6 bulan</option>
+      <option value="12">12 bulan</option>
+    </select>
+    <span>s.d. bulan</span>
+    <input type="month" id="bulanAkhir" value="2026-11">
+    <span class="ket" id="ketRentang"></span>
+  </div>
+
+  <div class="kartu toko-head" id="kepala">
+    <div style="flex:1">
+      <div style="font-size:11px;color:var(--muted)" id="kode">—</div>
+      <h2 id="nama">Pilih toko…</h2>
+      <div style="margin-top:6px;font-size:11px;color:var(--muted)" id="meta">—</div>
+      <div style="margin-top:8px;display:flex;gap:6px;flex-wrap:wrap" id="alias"></div>
+    </div>
+    <div class="ring" id="ring" style="--v:0"><span id="skor">0</span></div>
+  </div>
+
+  <div class="kartu" id="peringatan" style="display:none;margin-top:12px;border-color:#7a5b00;background:#2a2208;color:#fbbf24;font-size:12px"></div>
+
+  <div class="kpi" id="kpi"></div>
+
+  <div class="dua">
+    <div class="kartu">
+      <h3>Tren penjualan bulanan <span style="color:#5c6d88">· unit</span></h3>
+      <div class="tren" id="tren"></div>
+      <div style="font-size:10px;color:var(--muted);margin-top:8px" id="treninfo"></div>
+    </div>
+    <div class="kartu">
+      <h3>Komposisi SPU (bulan terakhir)</h3>
+      <div class="donut" id="donut"></div>
+    </div>
+  </div>
+
+  <div class="tiga">
+    <div class="kartu">
+      <h3>Produktivitas personel</h3>
+      <table><thead><tr><th>Nama</th><th class="num">Unit</th><th class="num">Share</th></tr></thead>
+        <tbody id="orang"></tbody></table>
+      <div style="font-size:10px;color:var(--muted);margin-top:8px" id="sainfo"></div>
+    </div>
+    <div class="kartu">
+      <h3>Peringkat 21 brand store</h3>
+      <div id="rank" style="font-size:12px;line-height:2"></div>
+    </div>
+    <div class="kartu">
+      <h3>Kesiapan data</h3>
+      <div id="sehat" style="font-size:11px;color:var(--muted);line-height:2"></div>
+    </div>
+  </div>
+
+  <div class="kartu" style="margin-top:14px">
+    <h3>Perbandingan bulanan</h3>
+    <table><thead><tr><th>Bulan</th><th class="num">Unit</th><th class="num">Omzet</th><th class="num">MoM</th></tr></thead>
+      <tbody id="mom"></tbody></table>
+  </div>
+
+  <div class="dua" style="margin-top:14px">
+    <div class="kartu">
+      <h3 style="display:flex;justify-content:space-between;align-items:center">Planogram &amp; aset
+        <a href="#formCek" style="font-size:10.5px;color:var(--yellow);text-transform:none;letter-spacing:0">Cek sekarang →</a>
+      </h3>
+      <table><thead><tr><th>Item</th><th class="num">Qty</th><th>Status cek</th></tr></thead>
+        <tbody id="planogram"></tbody></table>
+      <div class="muted" style="margin-top:8px">Status “belum dicek” berarti toko ini belum pernah diperiksa.
+        Lakukan pemeriksaan di panel <b>Store Image Checking (Planogram · AI)</b> di bawah — unggah foto lalu simpan.</div>
+    </div>
+    <div class="kartu">
+      <h3>Riwayat pemeriksaan</h3>
+      <div id="riwayat" style="font-size:11px;color:var(--muted)">Belum ada pemeriksaan.</div>
+    </div>
+  </div>
+
+  <div class="dua" style="margin-top:14px">
+    <div class="kartu" id="formCek">
+      <h3>Store image checking (planogram · AI)</h3>
+      <div class="form">
+        <div class="row2">
+          <div><label>Nama pemeriksa</label><input id="pemeriksa" placeholder="Nama Anda"></div>
+          <div><label>Tanggal</label><input id="tanggal" type="date"></div>
+        </div>
+        <div><label>Foto display (boleh 1 atau banyak, maks 8)</label>
+          <input id="foto" type="file" accept="image/*" multiple></div>
+        <div class="foto" id="pratinjau"></div>
+        <button class="btn primary" id="analisisAI">Analisis otomatis dengan AI</button>
+        <div id="hasilAI" style="font-size:11.5px;color:var(--muted)">Belum ada analisis. Unggah foto lalu klik tombol di atas.</div>
+
+        <div style="border-top:1px solid #1b2740;margin-top:12px;padding-top:10px">
+          <label>Tambah aset belum terdata (opsional)</label>
+          <div class="row2">
+            <input id="asetNama" placeholder="Nama material (mis. Neonbox depan toko)">
+            <select id="asetKategori">
+              <option>Outdoor</option><option>POP</option><option>POSM</option><option>Lainnya</option>
+            </select>
+          </div>
+          <div class="row2" style="margin-top:8px">
+            <input id="asetCatatan" placeholder="Catatan / lokasi">
+            <button class="btn" id="tambahAset">+ Tambah aset</button>
+          </div>
+          <div id="asetBaruList" style="margin-top:8px;display:flex;gap:6px;flex-wrap:wrap"></div>
+        </div>
+
+        <div><label>Catatan pemeriksaan</label><textarea id="catatan" rows="2" placeholder="Temuan tambahan…"></textarea></div>
+        <button class="btn primary" id="simpanCek">Simpan pemeriksaan</button>
+      </div>
+    </div>
+
+    <div class="kartu">
+      <h3>Update data toko</h3>
+      <div class="form">
+        <div class="row2">
+          <div><label>Bulan</label><input id="bulan" type="month" value="2026-11"></div>
+          <div><label>Unit terjual</label><input id="qty" type="number" min="0"></div>
+        </div>
+        <div class="row2">
+          <div><label>Omzet (Rp)</label><input id="omzet" type="number" min="0"></div>
+          <div><label>Oleh</label><input id="oleh" placeholder="Nama Anda"></div>
+        </div>
+        <div><label>Catatan</label><textarea id="catatanUpdate" rows="2" placeholder="Alasan perubahan…"></textarea></div>
+        <button class="btn" id="kirimUpdate">Kirim pembaruan</button>
+        <div style="font-size:10px;color:var(--muted)">Pembaruan manual akan menimpa angka bulan tersebut dan dipakai pada analisis berikutnya.</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+<script src="/i18n-dict.js?v=7"></script>
+<script src="/i18n-add.js?v=1"></script>
+<script src="/i18n.js?v=7"></script>
+<script src="/auth-ui.js"></script>
+<script>
+const $ = (s) => document.querySelector(s);
+const rp = (n) => "Rp " + Math.round(n || 0).toLocaleString("id-ID");
+const num = (n) => Number(n || 0).toLocaleString("id-ID");
+let KODE = "SDAK5604";
+let DATA = null;
+let FOTO = [];
+
+function toast(t) { const el = $("#toast"); el.textContent = t; el.style.display = "block";
+  clearTimeout(window._tt); window._tt = setTimeout(() => el.style.display = "none", 3200); }
+
+async function api(url, opt) {
+  const r = await fetch(url, opt);
+  if (r.status === 403) throw new Error("Butuh akses admin untuk aksi ini.");
+  return r.json();
+}
+
+async function cari(q) {
+  if (!q) { $("#hasil").style.display = "none"; return; }
+  const d = await api("/api/brandstore/cari?q=" + encodeURIComponent(q));
+  const box = $("#hasil");
+  box.innerHTML = (d.hasil || []).map(t =>
+    `<div data-k="${t.code}"><b>${t.nama}</b><br><small>${t.code} · ${t.kota || ""} ${t.region ? "· " + t.region : ""}</small></div>`
+  ).join("") || `<div><small>Tidak ditemukan</small></div>`;
+  box.style.display = "block";
+  box.querySelectorAll("[data-k]").forEach(el => el.onclick = () => {
+    KODE = el.dataset.k; $("#cari").value = ""; box.style.display = "none"; muat();
+  });
+}
+
+function tren(rows) {
+  const max = Math.max(1, ...rows.map(r => r.qty));
+  $("#tren").innerHTML = rows.map(r => {
+    const h = Math.round((r.qty / max) * 110) + 8;
+    return `<div><b>${num(r.qty)}</b><i style="height:${h}px"></i><small>${r.bulan.slice(5)}</small></div>`;
+  }).join("");
+}
+
+function donut(spu) {
+  const total = spu.reduce((a, b) => a + b.qty, 0) || 1;
+  const warna = ["#f4b400", "#38bdf8", "#22c55e", "#a78bfa", "#f472b6", "#fb923c"];
+  let acc = 0, arc = "";
+  spu.slice(0, 6).forEach((s, i) => {
+    const pct = s.qty / total, dash = pct * 326.7;
+    arc += `<circle r="52" cx="75" cy="75" fill="none" stroke="${warna[i % 6]}" stroke-width="22"
+              stroke-dasharray="${dash} ${326.7 - dash}" stroke-dashoffset="${-acc}"></circle>`;
+    acc += dash;
+  });
+  $("#donut").innerHTML = `<svg viewBox="0 0 150 150">${arc}</svg><div class="leg">` +
+    spu.slice(0, 6).map((s, i) => `<div><i style="background:${warna[i % 6]}"></i>${s.spu} · ${Math.round(s.qty / total * 100)}%</div>`).join("") + `</div>`;
+}
+
+function render(d) {
+  DATA = d;
+  const t = d.toko, r = d.ringkas, sk = d.skor, rk = d.ranking;
+  $("#kode").textContent = `${t.code} · ${t.kota || "-"} · ${t.region || "-"}`;
+  $("#nama").textContent = t.nama;
+  $("#meta").textContent = `RSM ${t.rsm || "-"} · ARM ${t.arm || "-"} · ${r.aset} item aset · rentang ${r.jumlah_bulan} bulan`;
+  $("#alias").innerHTML = (d.alias || []).map(a => `<span class="pill">${a}</span>`).join("");
+  $("#ring").style.setProperty("--v", sk.total);
+  $("#skor").textContent = sk.total;
+
+  const g = r.growth;
+  const ada = r.ada_data !== false;
+  const nBulan = r.jumlah_bulan || 1;
+  const peringatan = $("#peringatan");
+  if (!ada) {
+    peringatan.style.display = "block";
+    peringatan.textContent = "Tidak ada transaksi pada rentang ini. Data bulan lain tetap bisa dilihat dengan mengubah rentang.";
+  } else {
+    peringatan.style.display = "none";
+  }
+  const teksGrowth = g === null
+    ? "belum ada pembanding"
+    : (g > 0 ? "+" : "") + g + "% " + (nBulan === 1 ? "vs pace bulan sebelumnya" : "vs periode sebelumnya");
+  const pembanding = nBulan === 1
+    ? `pace ${num(r.pace && r.pace.pace)} unit`
+    : `periode sebelumnya ${num(r.qty_prev)} unit`;
+  $("#kpi").innerHTML = `
+    <div class="kartu"><div class="lbl">Unit (${nBulan} bln)</div><div class="val">${ada ? num(r.qty) : "\u2014"}</div>
+      <div class="sub ${g !== null && g < 0 ? "down" : "up"}">${ada ? teksGrowth : "tidak ada transaksi"}</div></div>
+    <div class="kartu"><div class="lbl">Omzet (${nBulan} bln)</div><div class="val" style="font-size:18px">${ada ? rp(r.omzet) : "\u2014"}</div>
+      <div class="sub">${pembanding}</div></div>
+    <div class="kartu"><div class="lbl">Periode</div><div class="val" style="font-size:15px">${(d.rentang.bulan || []).join(" · ")}</div>
+      <div class="sub">${d.rentang.awal || "-"} s.d. ${d.rentang.akhir || "-"}</div></div>
+    <div class="kartu"><div class="lbl">SA aktif</div><div class="val">${r.sa}</div>
+      <div class="sub">${d.sa.sa.jumlah} roster · DSA ${r.dsa}</div></div>
+    <div class="kartu"><div class="lbl">Produktivitas</div><div class="val">${r.produktivitas}</div>
+      <div class="sub">unit / SA (median ${d.median_produktivitas})</div></div>
+    <div class="kartu"><div class="lbl">Kepatuhan planogram</div><div class="val">${r.compliance === null ? "\u2014" : r.compliance + "%"}</div>
+      <div class="sub">${d.cek.length ? "cek " + d.cek[0].tanggal : "belum ada cek"}</div></div>`;
+
+  tren(d.penjualan);
+  $("#treninfo").textContent = d.penjualan.map(p => `${p.bulan.slice(5)}: ${num(p.qty)}`).join(" · ") +
+    (r.growth !== null ? ` · MTD vs pace ${r.growth > 0 ? "+" : ""}${r.growth}%` : "");
+
+  donut(d.spu || []);
+
+  $("#mom").innerHTML = (d.mom || []).map(m => `
+    <tr><td>${m.bulan}</td><td class="num">${num(m.qty)}</td><td class="num">${rp(m.omzet)}</td>
+      <td class="num ${m.mom !== null && m.mom < 0 ? "down" : "up"}">${m.mom === null ? "\u2014" : (m.mom > 0 ? "+" : "") + m.mom + "%"}</td></tr>`).join("")
+    || `<tr><td colspan="4">Tidak ada data pada rentang ini</td></tr>`;
+
+  const totalSA = d.sa.sa.orang.reduce((a, b) => a + (b.jual || 0), 0) || 1;
+  $("#orang").innerHTML = d.sa.sa.orang.slice(0, 8).map(o => {
+    const j = o.jual || 0;
+    return `<tr><td>${o.nama}</td><td class="num">${num(j)}</td>
+      <td style="width:38%"><div class="bar"><i style="width:${Math.round(j / totalSA * 100)}%"></i></div></td></tr>`;
+  }).join("") || `<tr><td colspan="3">Belum ada data SA</td></tr>`;
+  $("#sainfo").textContent = `Total ${d.sa.sa.jumlah} SA · ${num(totalSA)} unit tercatat · ${r.produktivitas} unit/SA` +
+    (ada ? "" : " · belum ada transaksi November");
+
+  $("#rank").innerHTML = `
+    ${rk.qty === null ? `<div style="color:#fbbf24">Tidak masuk peringkat November (toko belum ada transaksi pada file Nov).</div>` : `
+    ${rk.qty === null ? `<div style="color:#fbbf24">Tidak masuk peringkat pada rentang ini.</div>` : `
+    <div>Unit <b style="float:right;color:var(--yellow)">#${rk.qty} / ${rk.total}</b></div>
+    <div>Omzet <b style="float:right;color:var(--yellow)">#${rk.omzet} / ${rk.total}</b></div>
+    <div>Produktivitas <b style="float:right;color:var(--yellow)">#${rk.produktivitas} / ${rk.total}</b></div>`}`}
+    <div style="margin-top:10px;color:var(--muted)">Skor kesehatan = 30% growth + 30% produktivitas + 25% planogram + 15% kesegaran.</div>`;
+
+  $("#sehat").innerHTML = `
+    <div>Growth <b style="float:right">${sk.growth}</b></div>
+    <div>Produktivitas <b style="float:right">${sk.produktivitas}</b></div>
+    <div>Kepatuhan <b style="float:right">${sk.kepatuhan}</b></div>
+    <div>Kesegaran <b style="float:right">${sk.kesegaran}</b></div>`;
+
+  $("#planogram").innerHTML = (d.planogram || []).map(p => {
+    const cls = p.status === "ada" ? "ada" : p.status === "tidak" ? "tidak" : p.status === "tidak_standar" ? "tidak_standar" : "";
+    const label = p.status === "belum" ? "belum dicek" : p.status;
+    return `<tr><td>${p.nama}</td><td class="num">${p.qty}</td>
+      <td><span class="chip ${cls}">${label}</span></td></tr>`;
+  }).join("") || `<tr><td colspan="3">Belum ada data planogram</td></tr>`;
+
+  $("#riwayat").innerHTML = (d.cek || []).map(c => `
+    <div style="border-bottom:1px solid #1b2740;padding:8px 0">
+      <b>${c.tanggal}</b> · ${c.pemeriksa || "-"} · skor <b style="color:var(--yellow)">${c.skor}%</b>
+      <div style="color:var(--muted);font-size:10.5px">${c.terpenuhi}/${c.total} item sesuai ${c.catatan ? "· " + c.catatan : ""}</div>
+      ${(() => {
+        const kurang = (c.item || []).filter(i => i.status && i.status !== "ada");
+        return kurang.length
+          ? `<div style="font-size:10.5px;color:#fbbf24">Perlu koreksi: ` +
+            kurang.map(i => `${i.nama} (${i.status})`).join(", ") + `</div>`
+          : "";
+      })()}
+      <div class="foto">${(c.foto || []).map(f => `<a href="/foto/${f}" target="_blank"><img src="/foto/${f}"></a>`).join("")}</div>
+    </div>`).join("") || "Belum ada pemeriksaan.";
+
+  $("#tanggal").value = new Date().toISOString().slice(0, 10);
+  $("#pemeriksa").value = localStorage.getItem("pemeriksa") || "";
+}
+
+async function muat() {
+  const rentang = $("#rentang").value || "3";
+  const bulan = $("#bulanAkhir").value || "2026-11";
+  const d = await api("/api/brandstore/toko?code=" + encodeURIComponent(KODE) +
+    "&rentang=" + encodeURIComponent(rentang) + "&bulan=" + encodeURIComponent(bulan));
+  if (!d.ok) { toast(d.error || "Gagal memuat"); return; }
+  render(d);
+}
+
+$("#cari").addEventListener("input", (e) => cari(e.target.value.trim()));
+$("#cari").addEventListener("focus", (e) => { if (e.target.value.trim()) cari(e.target.value.trim()); });
+document.addEventListener("click", (e) => { if (!e.target.closest(".searchbox")) $("#hasil").style.display = "none"; });
+
+let HASIL = [];
+let ASET_BARU = [];
+
+function labelStatus(v) {
+  return { ada: "Ada / sesuai", tidak_standar: "Tidak standar", tidak_ada: "Tidak ada", tidak_terlihat: "Tidak terlihat" }[v] || v;
+}
+
+function renderAI() {
+  if (!HASIL.length) {
+    $("#hasilAI").textContent = "Belum ada hasil analisis.";
+    return;
+  }
+  const pop = HASIL.filter(x => x.kategori === "POP");
+  const posm = HASIL.filter(x => x.kategori === "POSM");
+  const temuan = HASIL.filter(x => !x.wajib);
+  const baris = (arr) => arr.map((x, i) => `
+    <tr><td>${x.nama}${x.wajib ? "" : ' <span class="chip">baru</span>'}</td>
+      <td><select data-nama="${x.nama.replace(/"/g, "&quot;")}" data-kat="${x.kategori}">
+        ${["ada", "tidak_standar", "tidak_ada", "tidak_terlihat"].map(v =>
+          `<option value="${v}" ${x.status === v ? "selected" : ""}>${labelStatus(v)}</option>`).join("")}
+      </select></td>
+      <td style="color:var(--muted);font-size:10.5px">${x.bukti || ""}</td></tr>`).join("");
+  const skor = HASIL.filter(x => x.wajib);
+  const nilai = skor.reduce((a, x) => a + (x.status === "ada" ? 1 : x.status === "tidak_standar" ? 0.5 : 0), 0);
+  const persen = skor.length ? Math.round(nilai / skor.length * 1000) / 10 : 0;
+  $("#hasilAI").innerHTML = `
+    <div style="margin:10px 0;font-size:12px;color:var(--text)">
+      Skor AI: <b style="color:var(--yellow)">${persen}%</b>
+      · POP ${HASIL.pop_persen ?? "—"}% · POSM ${HASIL.posm_persen ?? "—"}%
+      · ${temuan.length} temuan baru
+    </div>
+    <table><thead><tr><th>Material</th><th>Status</th><th>Bukti</th></tr></thead>
+      <tbody>${baris(pop)}${baris(posm)}${baris(temuan)}</tbody></table>
+    <div style="font-size:10.5px;color:var(--muted);margin-top:6px">Ubah status bila hasil AI kurang tepat sebelum disimpan.</div>`;
+}
+
+function renderAsetBaru() {
+  $("#asetBaruList").innerHTML = ASET_BARU.map((a, i) =>
+    `<span class="chip">${a.kategori}: ${a.nama} <a href="#" data-hapus="${i}" style="color:#f87171;text-decoration:none">×</a></span>`
+  ).join("");
+  $("#asetBaruList").querySelectorAll("[data-hapus]").forEach(a => a.onclick = (e) => {
+    e.preventDefault(); ASET_BARU.splice(Number(a.dataset.hapus), 1); renderAsetBaru();
+  });
+}
+
+function renderFoto() {
+  $("#pratinjau").innerHTML = "";
+  FOTO.forEach((d, i) => {
+    const wrap = document.createElement("div");
+    wrap.className = "thumb-wrap";
+    const img = document.createElement("img"); img.src = d;
+    const x = document.createElement("button"); x.type="button"; x.textContent="×"; x.title="Hapus foto";
+    x.onclick = () => { FOTO.splice(i,1); renderFoto(); };
+    wrap.appendChild(img); wrap.appendChild(x);
+    $("#pratinjau").appendChild(wrap);
+  });
+}
+
+$("#foto").addEventListener("change", async (e) => {
+  const files = [...e.target.files].slice(0, 8 - FOTO.length);
+  for (const f of files) {
+    const dataUrl = await new Promise((res) => {
+      const fr = new FileReader(); fr.onload = () => res(fr.result); fr.readAsDataURL(f);
+    });
+    FOTO.push(dataUrl);
+  }
+  e.target.value = "";
+  renderFoto();
+});
+
+$("#tambahAset").addEventListener("click", () => {
+  const nama = $("#asetNama").value.trim();
+  if (!nama) { toast("Isi nama material dulu."); return; }
+  ASET_BARU.push({ nama, kategori: $("#asetKategori").value, catatan: $("#asetCatatan").value.trim() });
+  $("#asetNama").value = ""; $("#asetCatatan").value = "";
+  renderAsetBaru();
+});
+
+$("#analisisAI").addEventListener("click", async () => {
+  if (!DATA) return;
+  if (!FOTO.length) { toast("Unggah minimal 1 foto."); return; }
+  toast("AI sedang memeriksa foto…");
+  try {
+    const r = await api("/api/brandstore/cek-ai", {
+      method: "POST", headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        store_code: DATA.toko.code, pemeriksa: $("#pemeriksa").value.trim(),
+        tanggal: $("#tanggal").value, catatan: $("#catatan").value.trim(),
+        images: FOTO, simpan: false
+      })
+    });
+    if (r.error) { toast(r.error); return; }
+    HASIL = r.items || [];
+    renderAI();
+    toast("Analisis selesai · skor " + r.skor + "%");
+  } catch (e) { toast(e.message); }
+});
+
+$("#simpanCek").addEventListener("click", async () => {
+  if (!DATA) return;
+  const items = [...document.querySelectorAll("#hasilAI select")].map(sel => ({
+    nama: sel.dataset.nama, kategori: sel.dataset.kat, status: sel.value
+  }));
+  if (!items.length) { toast("Belum ada hasil analisis untuk disimpan."); return; }
+  try {
+    const r = await api("/api/brandstore/check", {
+      method: "POST", headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        store_code: DATA.toko.code, pemeriksa: $("#pemeriksa").value.trim(),
+        tanggal: $("#tanggal").value, catatan: $("#catatan").value.trim(),
+        items, aset_baru: ASET_BARU, images: FOTO
+      })
+    });
+    if (r.error) { toast(r.error); return; }
+    toast("Pemeriksaan tersimpan · skor " + r.skor + "%");
+    ASET_BARU = []; HASIL = []; renderAsetBaru();
+    $("#hasilAI").textContent = "Tersimpan. Unggah foto baru untuk pemeriksaan berikutnya.";
+    $("#foto").value = ""; $("#pratinjau").innerHTML = ""; FOTO = [];
+    muat();
+  } catch (e) { toast(e.message); }
+});
+
+$("#kirimUpdate").addEventListener("click", async () => {
+  if (!DATA) return;
+  const body = {
+    store_code: DATA.toko.code, bulan: $("#bulan").value,
+    qty: Number($("#qty").value || 0), omzet: Number($("#omzet").value || 0),
+    catatan: $("#catatanUpdate").value.trim(), oleh: $("#oleh").value.trim()
+  };
+  try {
+    const r = await api("/api/brandstore/update", {
+      method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body)
+    });
+    if (r.error) { toast(r.error); return; }
+    toast("Data bulan " + body.bulan + " diperbarui");
+    $("#catatanUpdate").value = ""; muat();
+  } catch (err) { toast(err.message); }
+});
+
+$("#muatUlang").addEventListener("click", async () => {
+  if (!confirm("Baca ulang 3 file Excel sumber? Proses 20-60 detik.")) return;
+  toast("Memuat ulang data…");
+  try {
+    const r = await api("/api/brandstore/muat", { method: "POST", headers: { "Content-Type": "application/json" }, body: "{}" });
+    if (r.error) { toast(r.error); return; }
+    toast("Data dimuat: " + r.toko + " toko, " + r.alias + " alias");
+    muat();
+  } catch (e) { toast(e.message); }
+});
+
+$("#rentang").addEventListener("change", () => { $("#ketRentang").textContent = ""; muat(); });
+$("#bulanAkhir").addEventListener("change", () => muat());
+$("#bulan").value = "2026-11";
+muat();
+</script>
+</body>
+</html>

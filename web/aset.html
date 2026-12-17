@@ -1,0 +1,207 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Sebaran Aset · JAENAL</title>
+<link rel="stylesheet" href="/theme.css?v=1" />
+<style>
+  * { box-sizing: border-box; }
+  body { margin:0; background:#f5f6fa; color:#14161f; font-family:"Inter","Segoe UI",system-ui,sans-serif; }
+  header { display:flex; align-items:center; gap:14px; padding:14px 22px; background:#14161f; color:#fff; }
+  header .logo img { height:30px; width:auto; display:block; }
+  header h1 { font-size:16px; margin:0; }
+  header p { margin:2px 0 0; font-size:11px; color:#9aa1b1; }
+  header .spacer { flex:1; }
+  header a { color:#dfe3ee; text-decoration:none; border:1px solid #2b3040; padding:8px 12px; border-radius:8px; font-size:12px; white-space:nowrap; }
+  header a:hover { border-color:#f4b400; color:#fff; }
+  .wrap { max-width:1240px; margin:0 auto; padding:20px; }
+  .card { background:#fff; border:1px solid #e6e8f0; border-radius:14px; padding:18px; margin-bottom:16px; }
+  .card h2 { margin:0 0 4px; font-size:14px; }
+  .card .sub { color:#6b7280; font-size:11.5px; margin-bottom:12px; }
+  .cari { display:flex; gap:8px; }
+  .cari input { flex:1; padding:11px 13px; border:1px solid #d7dae5; border-radius:9px; font-size:13px; }
+  .btn { border:0; background:#f4b400; color:#201a00; font-weight:750; padding:11px 16px; border-radius:9px; cursor:pointer; font-size:12.5px; }
+  .btn.ghost { background:#fff; border:1px solid #d7dae5; color:#374151; }
+  .kpis { display:grid; grid-template-columns:repeat(4,1fr); gap:12px; margin-bottom:16px; }
+  .kpi { background:#fff; border:1px solid #e6e8f0; border-radius:12px; padding:14px; }
+  .kpi label { font-size:10px; text-transform:uppercase; letter-spacing:.6px; color:#6b7280; }
+  .kpi b { display:block; font-size:23px; margin-top:4px; letter-spacing:-.6px; }
+  .kpi small { color:#9aa1b1; font-size:10.5px; }
+  .tabs { display:flex; gap:6px; margin-bottom:12px; }
+  .tabs button { border:1px solid #dfe2ec; background:#fff; padding:8px 14px; border-radius:999px; font-size:12px; cursor:pointer; }
+  .tabs button.on { background:#14161f; color:#fff; border-color:#14161f; }
+  table { width:100%; border-collapse:collapse; font-size:12px; }
+  th { text-align:left; color:#6b7280; font-size:10.5px; text-transform:uppercase; letter-spacing:.5px; padding:8px 6px; border-bottom:1px solid #e6e8f0; }
+  td { padding:8px 6px; border-bottom:1px solid #f1f3f8; }
+  td.num, th.num { text-align:right; font-variant-numeric:tabular-nums; }
+  .bar { height:6px; background:#eef1f7; border-radius:99px; overflow:hidden; min-width:80px; }
+  .bar i { display:block; height:100%; background:#f4b400; }
+  .hint { color:#6b7280; font-size:11.5px; }
+  .pill { display:inline-block; padding:2px 8px; border-radius:999px; font-size:10px; background:#f1f3f8; color:#4b5563; }
+  .pill.kuning { background:#fff4cc; color:#8a6100; }
+  .pill.hijau { background:#dcfce7; color:#127a3f; }
+  .pill.merah { background:#fee2e2; color:#b42318; }
+  .grid2 { display:grid; grid-template-columns:1.4fr 1fr; gap:16px; }
+  @media (max-width:900px){ .kpis{grid-template-columns:repeat(2,1fr)} .grid2{grid-template-columns:1fr} header{flex-wrap:wrap} }
+</style>
+</head>
+<body>
+<header>
+  <span class="logo"><img src="/img/jaenal.jpg" alt="JAENAL" style="height:30px;width:auto;display:block"></span>
+  <div><h1>Sebaran Aset</h1><p>Aset per toko · rekap region, RSM, dan ABM</p></div>
+  <div class="spacer"></div>
+  <a href="/dashboard">Dashboard</a>
+  <a href="/peta">Peta Aset</a>
+  <a href="/portal">Portal Area</a>
+</header>
+
+<div class="wrap">
+  <div class="kpis">
+    <div class="kpi"><label>Toko memiliki aset</label><b id="k1">—</b><small>dari master toko</small></div>
+    <div class="kpi"><label>Item aset</label><b id="k2">—</b><small>baris aset</small></div>
+    <div class="kpi"><label>Total unit aset</label><b id="k3">—</b><small>qty terpasang</small></div>
+    <div class="kpi"><label>KV visual</label><b id="k4">—</b><small>unit KV</small></div>
+  </div>
+
+  <div class="card">
+    <h2>Cari toko</h2>
+    <div class="sub">Ketik store code atau nama toko — saran muncul otomatis.</div>
+    <div class="cari">
+      <input id="q" list="tokoList" placeholder="Contoh: SDHB9614 atau Nusa Komunika" autocomplete="off" />
+      <datalist id="tokoList"></datalist>
+      <button class="btn" id="btnCari">Cari</button>
+    </div>
+    <div class="hint" id="info" style="margin-top:6px"></div>
+  </div>
+
+  <div class="card" id="detailCard" style="display:none">
+    <h2 id="dNama">—</h2>
+    <div class="sub" id="dMeta">—</div>
+    <div class="kpis" style="margin:12px 0">
+      <div class="kpi"><label>Item aset</label><b id="dItem">0</b></div>
+      <div class="kpi"><label>Qty aset</label><b id="dQty">0</b></div>
+      <div class="kpi"><label>KV visual</label><b id="dKv">0</b></div>
+      <div class="kpi"><label>Biaya KV</label><b id="dBiaya">Rp 0</b></div>
+    </div>
+    <div class="grid2">
+      <div>
+        <h2 style="font-size:12.5px;margin:8px 0">Aset terpasang</h2>
+        <table><thead><tr><th>Material</th><th>Kategori</th><th class="num">Qty</th><th>Status</th><th>Tanggal</th></tr></thead>
+          <tbody id="tAset"></tbody></table>
+        <div class="hint" id="kosongAset" style="display:none;margin-top:8px">Tidak ada aset tercatat untuk toko ini.</div>
+      </div>
+      <div>
+        <h2 style="font-size:12.5px;margin:8px 0">KV visual</h2>
+        <table><thead><tr><th>Jenis</th><th>Seri</th><th class="num">Qty</th></tr></thead>
+          <tbody id="tKv"></tbody></table>
+        <div class="hint" id="kosongKv" style="display:none;margin-top:8px">Tidak ada KV tercatat.</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>Rekap sebaran</h2>
+    <div class="sub">Pilih dimensi monitoring. Angka aset dan KV digabung per wilayah.</div>
+    <div class="tabs" id="tabs">
+      <button data-dim="region" class="on">Region</button>
+      <button data-dim="rsm">RSM</button>
+      <button data-dim="abm">ABM</button>
+    </div>
+    <table><thead><tr><th>Nama</th><th class="num">Toko</th><th class="num">Item aset</th><th class="num">Qty aset</th><th class="num">KV</th><th style="width:130px">Porsi qty</th></tr></thead>
+      <tbody id="tRekap"></tbody></table>
+  </div>
+</div>
+
+<script>
+const rupiah = n => "Rp " + Number(n || 0).toLocaleString("id-ID");
+const angka = n => Number(n || 0).toLocaleString("id-ID");
+
+async function ringkas() {
+  const r = await (await fetch("/api/aset/ringkas")).json();
+  if (!r.ok) return;
+  const d = r.ringkas;
+  document.getElementById("k1").textContent = angka(d.toko);
+  document.getElementById("k2").textContent = angka(d.item);
+  document.getElementById("k3").textContent = angka(d.qty);
+  document.getElementById("k4").textContent = angka(d.kv_qty);
+}
+
+let tmr = 0;
+document.getElementById("q").addEventListener("input", () => {
+  clearTimeout(tmr);
+  const q = document.getElementById("q").value.trim();
+  if (q.length < 3) return;
+  tmr = setTimeout(async () => {
+    const r = await (await fetch("/api/aset/cari?q=" + encodeURIComponent(q))).json();
+    const list = r.hasil || [];
+    document.getElementById("tokoList").innerHTML = list.map(t =>
+      `<option value="${t.store_code}">${t.store_code} — ${t.store_name} · ${t.aset} aset</option>`).join("");
+    document.getElementById("info").textContent = list.length ? `${list.length} toko ditemukan` : "Toko tidak ditemukan";
+  }, 300);
+});
+
+async function buka(kode) {
+  const r = await (await fetch("/api/aset/toko?code=" + encodeURIComponent(kode))).json();
+  if (!r.ok) { document.getElementById("info").textContent = r.error || "Tidak ditemukan"; return; }
+  const t = r.toko, p = r.posm || {};
+  document.getElementById("detailCard").style.display = "block";
+  document.getElementById("dNama").textContent = t.store_name || kode;
+  document.getElementById("dMeta").textContent =
+    [t.store_code, t.region_canonical || t.region, t.city, p.rsm ? "RSM " + p.rsm : "", p.abm ? "ABM " + p.abm : ""]
+      .filter(Boolean).join(" · ");
+  document.getElementById("dItem").textContent = angka(r.ringkas.item_aset);
+  document.getElementById("dQty").textContent = angka(r.ringkas.qty_aset);
+  document.getElementById("dKv").textContent = angka(r.ringkas.qty_kv);
+  document.getElementById("dBiaya").textContent = rupiah(r.ringkas.biaya_kv);
+
+  document.getElementById("tAset").innerHTML = r.aset.map(a => `<tr>
+    <td>${a.retail_material || "-"}</td><td><span class="pill">${a.category || "-"}</span></td>
+    <td class="num">${angka(a.qty)}</td>
+    <td><span class="pill ${String(a.status||"").toLowerCase()==="active"?"hijau":"kuning"}">${a.status || "-"}</span></td>
+    <td>${a.create_date || "-"}</td></tr>`).join("");
+  document.getElementById("kosongAset").style.display = r.aset.length ? "none" : "block";
+  document.getElementById("tKv").innerHTML = r.kv.map(k => `<tr>
+    <td>${k.jenis || "-"}</td><td>${k.seri_visual || k.seri || "-"}</td><td class="num">${angka(k.qty)}</td></tr>`).join("");
+  document.getElementById("kosongKv").style.display = r.kv.length ? "none" : "block";
+  document.getElementById("detailCard").scrollIntoView({behavior:"smooth"});
+}
+
+document.getElementById("btnCari").onclick = () => {
+  const q = document.getElementById("q").value.trim();
+  if (q) buka(q.includes("—") ? q.split("—")[0].trim() : q);
+};
+document.getElementById("q").addEventListener("keydown", e => { if (e.key === "Enter") document.getElementById("btnCari").click(); });
+
+let dimAktif = "region";
+async function muatRekap(dim) {
+  dimAktif = dim;
+  const r = await (await fetch("/api/aset/rekap?dim=" + dim)).json();
+  const rows = r.rekap || [];
+  const max = Math.max(...rows.map(x => x.qty || 0), 1);
+  document.getElementById("tRekap").innerHTML = rows.map(x => `<tr>
+    <td><b>${x.nama || "-"}</b></td>
+    <td class="num">${angka(x.toko)}</td>
+    <td class="num">${angka(x.item)}</td>
+    <td class="num">${angka(x.qty)}</td>
+    <td class="num">${angka(x.qty_kv)}</td>
+    <td><div class="bar"><i style="width:${Math.round((x.qty||0)/max*100)}%"></i></div></td></tr>`).join("");
+}
+
+document.getElementById("tabs").addEventListener("click", e => {
+  const b = e.target.closest("button[data-dim]");
+  if (!b) return;
+  document.querySelectorAll("#tabs button").forEach(x => x.classList.toggle("on", x === b));
+  muatRekap(b.dataset.dim);
+});
+
+const awal = new URLSearchParams(location.search).get("store");
+ringkas(); muatRekap("region");
+if (awal) { document.getElementById("q").value = awal; buka(awal); }
+</script>
+<script src="/i18n-dict.js?v=7"></script>
+<script src="/i18n-add.js?v=1"></script>
+<script src="/i18n.js?v=7"></script>
+<script src="/auth-ui.js"></script>
+</body>
+</html>

@@ -1,0 +1,393 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>POSM Submit Checking · JAENAL 2.0</title>
+<link rel="stylesheet" href="/style.css">
+<link rel="stylesheet" href="/auth-ui.css">
+<style>
+  :root { --y:#f4b400; --ink:#101828; --muted:#667085; --line:#e6e9f0; --bg:#f6f7fb; }
+  body { margin:0; background:var(--bg); color:var(--ink); font-family:"Segoe UI",system-ui,sans-serif; }
+  .top { display:flex; align-items:center; gap:14px; padding:14px 24px; background:#0f172a; color:#fff; }
+  .brand { font-weight:800; color:var(--y); }
+  .top h1 { font-size:15px; margin:0; }
+  .top .sub { font-size:11px; color:#94a3b8; }
+  .spacer{flex:1}
+  .btn { background:#fff; border:1px solid var(--line); color:var(--ink); border-radius:8px; padding:8px 12px; font-size:12px; cursor:pointer; text-decoration:none; }
+  .btn.primary { background:var(--y); border-color:var(--y); font-weight:700; }
+  .wrap { max-width:1280px; margin:0 auto; padding:18px 24px 60px; }
+  .card { background:#fff; border:1px solid var(--line); border-radius:14px; padding:16px 18px; }
+  .grid { display:grid; grid-template-columns:1.1fr 1fr; gap:14px; margin-top:14px; }
+  h2 { font-size:12px; letter-spacing:.6px; text-transform:uppercase; color:var(--muted); margin:0 0 10px; }
+  label { font-size:10.5px; color:var(--muted); display:block; margin-bottom:4px; }
+  input, select, textarea { width:100%; box-sizing:border-box; padding:8px 10px; border:1px solid var(--line); border-radius:8px; font-size:12px; background:#fff; }
+  .row2 { display:grid; grid-template-columns:1fr 1fr; gap:10px; }
+  .badge { display:inline-block; background:#fff7e0; color:#8a6100; border:1px solid #ffe08a; border-radius:20px; padding:3px 10px; font-size:11px; font-weight:700; }
+  .mat { display:flex; gap:10px; align-items:flex-start; padding:8px 0; border-bottom:1px solid #f1f3f8; font-size:12px; }
+  .mat b { color:var(--muted); font-weight:600; width:20px; }
+  .foto { display:flex; gap:8px; flex-wrap:wrap; margin-top:8px; }
+  .foto img { width:72px; height:72px; object-fit:cover; border-radius:8px; border:1px solid var(--line); }
+  .thumb-wrap { position:relative; display:inline-block; }
+  .thumb-wrap button { position:absolute; top:-6px; right:-6px; width:20px; height:20px; border-radius:50%;
+    border:0; background:#b42318; color:#fff; font-size:12px; line-height:1; cursor:pointer; }
+  table { width:100%; border-collapse:collapse; font-size:11.5px; }
+  th { text-align:left; color:var(--muted); font-weight:500; padding:6px 8px; border-bottom:1px solid var(--line); }
+  td { padding:7px 8px; border-bottom:1px solid #f1f3f8; vertical-align:top; }
+  .chip { font-size:9.5px; padding:2px 7px; border-radius:10px; background:#eef1f7; }
+  .chip.ada { background:#e7f8ee; color:#127a3f; }
+  .chip.tidak_standar { background:#fff4d6; color:#8a6100; }
+  .chip.tidak_ada, .chip.tidak_terlihat { background:#fde8e8; color:#b42318; }
+  .stage { position:relative; display:inline-block; max-width:100%; margin-top:10px; }
+  .stage img { max-width:100%; border-radius:10px; display:block; }
+  .galeri { display:grid; grid-template-columns:1fr; gap:10px; margin:10px 0; }
+  .galeri figure { margin:0; border:1px solid var(--line); border-radius:10px; overflow:hidden; background:#fff; }
+  .galeri img { width:100%; display:block; }
+  .galeri figcaption { font-size:10.5px; color:var(--muted); padding:6px 8px; border-top:1px solid #f1f3f8; }
+  .stage canvas { position:absolute; left:0; top:0; border-radius:10px; }
+  .kpi { display:flex; gap:14px; align-items:center; margin:10px 0; }
+  .kpi b { font-size:26px; }
+  .rekom { color:#8a6100; font-size:11px; }
+  .muted { color:var(--muted); font-size:11px; }
+  @media(max-width:900px){ .grid{grid-template-columns:1fr} }
+</style>
+</head>
+<body>
+<div id="progOv" style="display:none;position:fixed;top:70px;left:50%;transform:translateX(-50%);
+  width:min(420px,92vw);background:#0f172a;color:#fff;border-radius:12px;padding:14px 16px;z-index:9999;
+  box-shadow:0 18px 40px rgba(0,0,0,.35)">
+  <div style="display:flex;justify-content:space-between;font-size:12px;font-weight:600;margin-bottom:8px">
+    <span id="ovLabel">Menganalisis…</span><span id="ovPct">0%</span></div>
+  <div style="height:8px;background:#1e293b;border-radius:99px;overflow:hidden">
+    <div id="ovFill" style="height:100%;width:0%;background:linear-gradient(90deg,#f4b400,#ffd24a);transition:width .2s"></div>
+  </div>
+  <div style="font-size:10.5px;color:#94a3b8;margin-top:6px" id="ovTime">0,0 s</div>
+</div>
+
+<div class="top">
+  <span class="brand"><img src="/img/jaenal.jpg" alt="JAENAL" style="height:30px;width:auto;display:block"></span>
+  <div><h1>POSM Submit Checking</h1><div class="sub">Panduan planogram → submit foto → review otomatis</div></div>
+  <div class="spacer"></div>
+  <a class="btn" href="/posm">POSM Monitor</a>
+  <a class="btn" href="/dashboard">Dashboard</a>
+</div>
+
+<div class="wrap">
+  <div class="card">
+    <div class="row2">
+      <div><label>Store code / nama toko</label>
+        <input id="store" list="tokoList" placeholder="Contoh: SDAK5604 / RS TANGCITY" autocomplete="off">
+        <datalist id="tokoList"></datalist>
+        <div id="tokoInfo" style="font-size:10.5px;color:var(--muted);margin-top:4px"></div>
+      </div>
+      <div><label>Tipe toko (menentukan planogram)</label><select id="tipe"></select></div>
+    </div>
+    <div style="margin-top:10px;display:flex;gap:10px;align-items:center;flex-wrap:wrap">
+      <span class="badge" id="produk">Produk aktif: —</span>
+      <span class="muted" id="judul"></span>
+    </div>
+  </div>
+
+  <div class="grid">
+    <div class="card">
+      <h2>Panduan planogram <span id="tipeLabel" style="text-transform:none"></span></h2>
+      <div id="gambarStd"></div>
+      <div class="galeri" id="refStd"></div>
+      <div id="galeri" class="galeri"></div>
+      <div id="material" style="margin-top:10px"></div>
+      <div class="muted" style="margin-top:8px">Pastikan semua material di atas terpasang sebelum mengambil foto.</div>
+    </div>
+
+    <div class="card">
+      <h2>Submit foto untuk dicek</h2>
+      <div class="row2">
+        <div><label>Nama pengirim</label><input id="pemeriksa" placeholder="Nama Anda"></div>
+        <div><label>Tanggal</label><input id="tanggal" type="date"></div>
+      </div>
+      <div style="margin-top:10px"><label>Foto display (boleh 1 atau banyak, maks 8)</label>
+        <input id="foto" type="file" accept="image/*" multiple></div>
+      <div class="foto" id="pratinjau"></div>
+      <button class="btn primary" id="analisis" style="margin-top:12px;width:100%">Analisis &amp; submit</button>
+      <div class="muted" id="hint" style="margin-top:8px">Belum ada foto.</div>
+    </div>
+  </div>
+
+  <div class="card" id="hasilCard" style="margin-top:14px;display:none">
+    <h2>Hasil review</h2>
+    <div class="kpi"><b id="skor">—</b><span class="muted">skor kepatuhan</span><span class="muted" id="ringkas"></span></div>
+    <div class="stage" id="stage"><img id="fotoUtama"><canvas id="kanvas"></canvas></div>
+    <table style="margin-top:12px">
+      <thead><tr><th>Material</th><th>Status</th><th>Bukti</th><th>Rekomendasi perbaikan</th></tr></thead>
+      <tbody id="tbody"></tbody>
+    </table>
+    <button class="btn primary" id="simpanKoreksi" style="margin-top:12px">Simpan koreksi</button>
+    <div class="muted" id="hintKoreksi" style="margin-top:6px">Koreksi manual akan disimpan sebagai contoh untuk pembelajaran berikutnya.</div>
+  </div>
+  <div class="card" id="riwayatCard" style="margin-top:14px">
+    <div style="display:flex;justify-content:space-between;align-items:center">
+      <h2 style="margin:0">Riwayat pemeriksaan POSM <span id="riwayatCount" style="font-weight:400;color:var(--muted);text-transform:none"></span></h2>
+      <a class="btn" href="/dashboard" target="_blank">Lihat Audit Dashboard</a>
+    </div>
+    <div id="riwayatList" style="margin-top:10px;font-size:11.5px;color:var(--muted)">Memuat…</div>
+  </div>
+</div>
+
+<script src="/i18n-dict.js?v=7"></script>
+<script src="/i18n-add.js?v=1"></script>
+<script src="/i18n.js?v=7"></script>
+<script src="/auth-ui.js"></script>
+<script>
+const $ = (s) => document.querySelector(s);
+const TIPE = { realme_store: "Realme Store", sis_35: "SIS 3.5", sis_30: "SIS 3.0", erafone: "Erafone", no_counter: "No Counter" };
+let FOTO = [], STANDAR = null, HASIL = null;
+
+function toast(t){ const el=document.createElement("div"); el.textContent=t;
+  el.style.cssText="position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:#101828;color:#fff;padding:10px 16px;border-radius:10px;font-size:12px;z-index:99";
+  document.body.appendChild(el); setTimeout(()=>el.remove(),3200); }
+
+async function muatTipe(){
+  $("#tipe").innerHTML = Object.entries(TIPE).map(([k,v])=>`<option value="${k}">${v}</option>`).join("");
+  await muatStandar();
+}
+
+async function muatStandar(){
+  const tipe = $("#tipe").value || "realme_store";
+  const r = await (await fetch("/api/posm/standar?tipe="+encodeURIComponent(tipe))).json();
+  if (!r.ok) { toast(r.error || "Standar tidak ditemukan"); return; }
+  STANDAR = r;
+  $("#produk").textContent = "Produk aktif: " + r.produk;
+  $("#judul").textContent = r.judul + (r.versi ? " · " + r.versi : "");
+  $("#tipeLabel").textContent = "· " + (r.label_tipe || tipe);
+  $("#gambarStd").innerHTML = "";
+  $("#refStd").innerHTML = (r.ref || []).map(x =>
+    `<figure><a href="${x.path}" target="_blank"><img src="${x.path}" alt="Referensi"></a>
+      <figcaption>Gambar referensi ${x.urutan}</figcaption></figure>`).join("");
+  $("#material").innerHTML = (r.material||[]).map((m,i)=>`<div class="mat"><b>${String(i+1).padStart(2,"0")}</b><span>${m}</span></div>`).join("");
+  try {
+    const g = await (await fetch("/api/posm/gambar?produk="+encodeURIComponent(r.produk)+"&tipe="+encodeURIComponent(tipe))).json();
+    const hlm = g.hlm || [];
+    $("#galeri").innerHTML = hlm.length
+      ? hlm.map(x=>`<figure><a href="${x.path}" target="_blank"><img src="${x.path}" alt="Slide ${x.hal}"></a>
+          <figcaption>Slide ${x.hal} · ${x.tipe === "umum" ? "semua tipe" : x.tipe}</figcaption></figure>`).join("")
+      : `<div class="muted">Belum ada halaman guideline untuk produk <b>${r.produk}</b>. Admin dapat mengunggah file PPT/PPTX/PDF di menu <a href="/posm-standar">Planogram POSM</a>.</div>`;
+  } catch(e) { $("#galeri").innerHTML = ""; }
+}
+
+$("#tipe").addEventListener("change", muatStandar);
+
+function renderFoto() {
+  $("#pratinjau").innerHTML = "";
+  FOTO.forEach((d, i) => {
+    const wrap = document.createElement("div");
+    wrap.className = "thumb-wrap";
+    const img = document.createElement("img"); img.src = d;
+    const x = document.createElement("button"); x.type = "button"; x.textContent = "×"; x.title = "Hapus foto";
+    x.onclick = () => { FOTO.splice(i, 1); renderFoto(); };
+    wrap.appendChild(img); wrap.appendChild(x);
+    $("#pratinjau").appendChild(wrap);
+  });
+  $("#hint").textContent = FOTO.length ? FOTO.length + " foto siap dianalisis." : "Belum ada foto.";
+}
+
+$("#foto").addEventListener("change", async (e) => {
+  const files = [...e.target.files].slice(0, 8 - FOTO.length);
+  for (const f of files) {
+    const d = await new Promise(res => { const fr = new FileReader(); fr.onload = () => res(fr.result); fr.readAsDataURL(f); });
+    FOTO.push(d);
+  }
+  e.target.value = "";
+  renderFoto();
+});
+
+function gambarAnotasi() {
+  if (!HASIL || !FOTO.length) return;
+  const img = $("#fotoUtama"), cv = $("#kanvas");
+  img.src = FOTO[0];
+  img.onload = () => {
+    cv.width = img.clientWidth; cv.height = img.clientHeight;
+    cv.style.width = img.clientWidth + "px"; cv.style.height = img.clientHeight + "px";
+    const ctx = cv.getContext("2d");
+    ctx.clearRect(0,0,cv.width,cv.height);
+    const warna = { ada:"#22c55e", tidak_standar:"#f59e0b", tidak_ada:"#ef4444", tidak_terlihat:"#94a3b8" };
+    HASIL.items.filter(x=>x.bbox).forEach((x,i) => {
+      let [bx,by,bw,bh] = x.bbox.map(Number);
+      const piksel = [bx,by,bw,bh].some(v => Math.abs(v) > 1.5);
+      if (piksel && img.naturalWidth) {
+        bx /= img.naturalWidth; by /= img.naturalHeight;
+        bw /= img.naturalWidth; bh /= img.naturalHeight;
+      }
+      if (["ada","tidak_standar"].indexOf(x.status) < 0) return;
+      if (bw > 0.55 || bh > 0.55 || bw * bh > 0.30) return;
+      const X=bx*cv.width, Y=by*cv.height, W=bw*cv.width, H=bh*cv.height;
+      if (W < 6 || H < 6) return;
+      ctx.strokeStyle = warna[x.status] || "#f4b400";
+      ctx.lineWidth = 3;
+      ctx.strokeRect(X,Y,W,H);
+      ctx.fillStyle = warna[x.status] || "#f4b400";
+      ctx.fillRect(X, Math.max(0,Y-18), Math.max(70, ctx.measureText(x.nama).width+12), 18);
+      ctx.fillStyle = "#fff"; ctx.font = "11px Segoe UI";
+      ctx.fillText((i+1)+". "+x.nama, X+4, Math.max(12,Y-5));
+    });
+  };
+}
+
+let PROG = { aktif: false, t0: 0, val: 0, raf: 0 };
+function progRender() {
+  $("#ovFill").style.width = PROG.val.toFixed(1) + "%";
+  $("#ovPct").textContent = Math.floor(PROG.val) + "%";
+  $("#ovTime").textContent = ((performance.now() - PROG.t0) / 1000).toFixed(1).replace(".", ",") + " s";
+}
+function progMulai() {
+  PROG = { aktif: true, t0: performance.now(), val: 3 };
+  $("#progOv").style.display = "block";
+  const tick = () => {
+    if (!PROG.aktif) return;
+    PROG.val = Math.min(92, PROG.val + Math.max(0.05, (92 - PROG.val) * 0.012));
+    progRender();
+    PROG.raf = requestAnimationFrame(tick);
+  };
+  progRender();
+  PROG.raf = requestAnimationFrame(tick);
+}
+function progSelesai(ok) {
+  PROG.aktif = false;
+  cancelAnimationFrame(PROG.raf);
+  if (ok) { PROG.val = 100; progRender(); setTimeout(() => { $("#progOv").style.display = "none"; }, 800); }
+  else { $("#progOv").style.display = "none"; }
+}
+
+$("#analisis").addEventListener("click", async () => {
+  if (!FOTO.length) { toast("Unggah minimal 1 foto."); return; }
+  $("#analisis").disabled = true;
+  $("#analisis").textContent = "⏳ Menganalisis…";
+  $("#hint").textContent = "AI sedang memeriksa foto… (10–30 detik)";
+  progMulai();
+  try {
+    const ctrl = new AbortController();
+    const batas = setTimeout(() => ctrl.abort(), 120000);
+    const r = await fetch("/api/posm/analisis", {
+      signal: ctrl.signal,
+      method:"POST", headers:{"Content-Type":"application/json"},
+      body: JSON.stringify({
+        store_code: $("#store").value.trim(), tipe: $("#tipe").value,
+        pemeriksa: $("#pemeriksa").value.trim(), tanggal: $("#tanggal").value,
+        lang: (window.getLang && window.getLang()) || "id",
+        images: FOTO
+      })
+    }).then(x=>x.json());
+    clearTimeout(batas);
+    if (r.error) { toast(r.error); return; }
+    HASIL = r;
+    $("#hasilCard").style.display = "block";
+    $("#skor").textContent = r.skor + "%";
+    $("#ringkas").textContent = r.ringkasan || "";
+    $("#tbody").innerHTML = r.items.map(x => `<tr>
+      <td>${x.nama}</td>
+      <td><select class="status-sel" data-nama="${x.nama.replace(/"/g, "&quot;")}">
+        ${["ada","tidak_standar","tidak_ada","tidak_terlihat"].map(v =>
+          `<option value="${v}" ${x.status===v?"selected":""}>${v.replace("_"," ")}</option>`).join("")}
+      </select></td>
+      <td class="muted">${x.bukti || "-"}</td>
+      <td class="rekom">${x.rekomendasi || "-"}</td></tr>`).join("");
+    gambarAnotasi();
+    $("#hasilCard").scrollIntoView({behavior:"smooth"});
+    toast("Review selesai · skor " + r.skor + "%");
+    muatRiwayat();
+  } catch(e) { toast(e.message); }
+  finally { progSelesai(true); $("#analisis").disabled = false; $("#analisis").textContent = "Analisis & submit"; }
+});
+
+$("#simpanKoreksi").addEventListener("click", async () => {
+  if (!HASIL) return;
+  const sels = [...document.querySelectorAll("#tbody .status-sel")];
+  const items = sels.map(sel => {
+    const asal = HASIL.items.find(x => x.nama === sel.dataset.nama) || {};
+    return { nama: sel.dataset.nama, status: sel.value, bbox: asal.bbox || null };
+  });
+  const benar = items.filter(x => x.status === "ada").length;
+  const skor = Math.round(benar / items.length * 1000) / 10;
+  try {
+    const r = await fetch("/api/posm/koreksi", {
+      method: "POST", headers: {"Content-Type":"application/json"},
+      body: JSON.stringify({
+        store_code: $("#store").value.trim(), tipe: $("#tipe").value,
+        pemeriksa: $("#pemeriksa").value.trim(), tanggal: $("#tanggal").value,
+        skor, items, foto_data: FOTO[0] || ""
+      })
+    }).then(x => x.json());
+    if (r.error) { toast(r.error); return; }
+    $("#hintKoreksi").textContent = "Koreksi tersimpan · " + r.contoh_baru + " contoh material dipelajari.";
+    toast("Koreksi tersimpan");
+    muatRiwayat();
+  } catch(e) { toast(e.message); }
+});
+
+async function muatRiwayat() {
+  const kode = $("#store").value.trim();
+  const r = await (await fetch("/api/posm/riwayat?limit=8" + (kode ? "&store=" + encodeURIComponent(kode) : ""))).json();
+  const rows = r.riwayat || [];
+  const el = document.getElementById("riwayatCount"); if (el) el.textContent = rows.length ? "(" + rows.length + " terakhir)" : "";
+  $("#riwayatList").innerHTML = rows.length ? rows.map(x => {
+    const kurang = (x.items || []).filter(i => i.status !== "ada").length;
+    return `<div style="padding:8px 0;border-bottom:1px solid #f1f3f8;display:flex;gap:10px;justify-content:space-between">
+      <div><b>${x.store_code}</b> · ${x.tipe_label || x.tipe} · ${x.tanggal}
+        <div style="color:var(--muted);font-size:10.5px">${x.pemeriksa || "-"} · ${kurang} material perlu perbaikan</div></div>
+      <div style="display:flex;gap:8px;align-items:center">
+        <div style="font-weight:800;color:${x.skor >= 85 ? "#127a3f" : x.skor >= 60 ? "#8a6100" : "#b42318"}">${x.skor}%</div>
+        <button class="btn" data-hapus="${x.id}" style="padding:3px 7px;font-size:10px;color:#b42318">Hapus</button>
+      </div></div>`;
+  }).join("") : "Belum ada riwayat.";
+  $("#riwayatList").querySelectorAll("[data-hapus]").forEach(b => b.onclick = async () => {
+    if (!confirm("Hapus riwayat pemeriksaan ini?")) return;
+    await fetch("/api/posm/riwayat-hapus", { method:"POST", headers:{"Content-Type":"application/json"},
+      body: JSON.stringify({ id: Number(b.dataset.hapus) }) });
+    toast("Riwayat dihapus");
+    muatRiwayat();
+  });
+}
+
+let tmrCari = 0;
+$("#store").addEventListener("input", () => {
+  clearTimeout(tmrCari);
+  const q = $("#store").value.trim();
+  if (q.length < 3) { $("#tokoInfo").textContent = ""; return; }
+  tmrCari = setTimeout(async () => {
+    const r = await (await fetch("/api/toko/cari?q=" + encodeURIComponent(q))).json();
+    const hasil = r.hasil || [];
+    $("#tokoList").innerHTML = hasil.map(t => `<option value="${t.store_code}">${t.store_code} — ${t.store_name}${t.city ? " · " + t.city : ""}</option>`).join("");
+    $("#tokoInfo").textContent = hasil.length ? `${hasil.length} toko ditemukan — pilih dari daftar` : "Toko tidak ditemukan di master";
+  }, 350);
+});
+
+$("#store").addEventListener("change", async () => {
+  const q = $("#store").value.trim();
+  if (!q) return;
+  const r = await (await fetch("/api/toko/cari?q=" + encodeURIComponent(q))).json();
+  const t = (r.hasil || []).find(x => x.store_code.toUpperCase() === q.toUpperCase()) || (r.hasil || [])[0];
+  if (t) {
+    $("#tokoInfo").textContent = `✓ ${t.store_code} — ${t.store_name}${t.city ? " · " + t.city : ""}`;
+    $("#tokoInfo").style.color = "#127a3f";
+  } else {
+    $("#tokoInfo").textContent = "Kode/nama toko tidak ditemukan di master";
+    $("#tokoInfo").style.color = "#b42318";
+  }
+});
+
+muatRiwayat();
+$("#tanggal").value = new Date().toISOString().slice(0,10);
+
+const qp = new URLSearchParams(location.search);
+muatTipe().then(() => {
+  const tipe = qp.get("tipe");
+  if (tipe) { $("#tipe").value = tipe; muatStandar(); }
+  const store = qp.get("store");
+  if (store) {
+    $("#store").value = store;
+    $("#store").dispatchEvent(new Event("change"));
+  }
+  const cat = qp.get("catatan");
+  if (cat) $("#catatan").value = cat;
+});
+</script>
+</body>
+</html>
