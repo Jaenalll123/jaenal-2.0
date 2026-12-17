@@ -1,14 +1,13 @@
 services:
   - type: web
-    name: jaenal2
-    runtime: docker
+    name: jaenal-2.0-demo
+    runtime: python
     plan: free
-    dockerfilePath: ./Dockerfile
+    buildCommand: pip install -r requirements.txt
+    startCommand: sh start-demo.sh
     healthCheckPath: /login
     envVars:
+      - key: PYTHON_VERSION
+        value: 3.12.7
       - key: GEMINI_API_KEY
         sync: false
-      - key: ACCESS_PASSWORD
-        sync: false
-      - key: PYTHONUTF8
-        value: "1"

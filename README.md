@@ -38,6 +38,26 @@ pengadaan supplier, dan pembuatan surat perjanjian dalam satu dashboard.
 - Gemini / OpenAI-compatible API untuk chat dan vision
 - Python libraries: `openpyxl`, `python-pptx`, `python-docx`, `Pillow`, `pandas`
 
+## Demo online
+
+GitHub tidak menjalankan server Python secara langsung. Repository ini sudah disiapkan
+untuk deploy gratis ke **Render** (file `render.yaml` dan `start-demo.sh`).
+
+[![Deploy to Render](https://render.com/images/deploy-to-render-button.svg)](https://render.com/deploy?repo=https://github.com/Jaenalll123/jaenal-2.0)
+
+Setelah deploy, buka URL Render yang diberikan. Login demo:
+
+- Admin: `demo` / `demo2026`
+- Area: `demo_area` / `demo2026`
+
+`start-demo.sh` otomatis memakai database demo di `data/demo/` dan
+`config.demo.json`. Untuk mengaktifkan chat/vision AI, isi environment variable
+`GEMINI_API_KEY` di dashboard Render. Tanpa API key, aplikasi tetap berjalan
+dalam mode offline.
+
+> Database demo adalah subset data untuk keperluan presentasi. Jangan
+> menganggapnya sebagai data produksi.
+
 ## Menjalankan lokal
 
 ```bash

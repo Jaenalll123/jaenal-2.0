@@ -8,6 +8,8 @@ data/*
 !data/README.md
 !data/templates/
 !data/templates/agreement_template.docx
+!data/demo/
+!data/demo/*.db
 
 # file upload / hasil generate
 laporan/
