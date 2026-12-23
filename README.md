@@ -50,12 +50,13 @@ Setelah deploy, buka URL Render yang diberikan. Login demo:
 - Admin: `demo` / `demo2026`
 - Area: `demo_area` / `demo2026`
 
-`start-demo.sh` otomatis memakai database demo di `data/demo/` dan
-`config.demo.json`. Untuk mengaktifkan chat/vision AI, isi environment variable
-`GEMINI_API_KEY` di dashboard Render. Tanpa API key, aplikasi tetap berjalan
-dalam mode offline.
+`start-demo.sh` otomatis memakai snapshot database **penuh** di `data/demo/full/`
+dan foto di `data/demo/assets.zip`, sehingga seluruh riwayat pemeriksaan dan
+gambar yang ada di laptop tersedia di demo online. Untuk mengaktifkan chat/vision
+AI, isi environment variable `GEMINI_API_KEY` di dashboard Render. Tanpa API key,
+aplikasi tetap berjalan dalam mode offline.
 
-> Database demo adalah subset data untuk keperluan presentasi. Jangan
+> Data demo adalah snapshot data operasional untuk presentasi. Jangan
 > menganggapnya sebagai data produksi.
 
 ## Menjalankan lokal
